@@ -35,6 +35,8 @@ public:
 	bool getMute() { return mute; }
 
 	void setSliderValue(float newValue);
+	void simpleLinRamp(float &startVal, float &endVal, float step, Slider *slider);
+	void simpleLinRampMeter(float &startVal, float &endVal, float step, SimpleMeter &smplMtr1, Label &levelLabel);
 
 	void setMicLabelText(String text);
 	void setMicNameText(String text);

@@ -47,7 +47,7 @@ ThresholdComponent::ThresholdComponent()
 	thresholdLabel.setText(thresholdLabelText, dontSendNotification);
 	thresholdLabel.setJustificationType(Justification::centred);
 	thresholdLabel.setFont(font);
-	//thresholdLabel.setColour(Label::outlineColourId, labelColour);
+	thresholdLabel.setColour(Label::outlineColourId, Colours::red);
 	thresholdLabel.setColour(Label::textColourId, labelColour);
 
 	addAndMakeVisible(gateKnobLabel);
@@ -55,7 +55,7 @@ ThresholdComponent::ThresholdComponent()
 	gateKnobLabel.setJustificationType(Justification::centred);
 	gateKnobLabel.setFont(font);
 	gateKnobLabel.setColour(Label::textColourId, labelColour);
-	//gateKnobLabel.setColour(Label::outlineColourId, labelColour);
+	gateKnobLabel.setColour(Label::outlineColourId, Colours::red);
 
 	addAndMakeVisible(currentNOMLabel);
 	currentNOMLabel.setText("Current NOM", dontSendNotification);

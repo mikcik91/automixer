@@ -87,7 +87,7 @@ MicInputChannel::MicInputChannel()
 	muteLabel.setFont(font);
 	muteLabel.setColour(juce::Label::textColourId, labelColour);
 	muteLabel.setText("Mute", dontSendNotification);
-	addAndMakeVisible(muteLabel);
+	//addAndMakeVisible(muteLabel);
 
 	//setSize(132, 280);
 
@@ -145,24 +145,34 @@ void MicInputChannel::resized()
 {
 	int x = 10;
 	int y = 10;// 130;
-	micNr.setBounds(getWidth()/2-20, y + 10, 40, 20);
-	//ind.setBounds(x, y + 20, 40, 20);
-	levelLabel.setBounds(x, 170, 40, 20);
-	smplMtr.setBounds(x, 190, 40, 200);
-	muteLabel.setBounds(x, 150, 40, 20);
-	indMute.setBounds(x + 70, 150, 15, 15);
+	micNr.setBounds(x + 5, y, 100, 20);
+	micName.setBounds(x + 5, y + 25, 100, 20);
+	inputMicGainKnob.setBounds(x + 15, y + 55, 80, 80);
 
-	for (int i = 0; i < 14; i++) meterLabels[i]->setBounds(x + 38, 375 - i * ratio2, 30, ratio2);
-	attenuationSlider->setBounds(x + 65, 185, 30, 200);
-	for (int i = 0; i < 7; i++) sliderLabels[i]->setBounds(x + 88, 192 + 28.57*i/*i*smplMtr.getMeterSize()/6*/, 25, ratio2);
-	
-	soloButton.setBounds(x+10, 110, 40, 20);
-	muteButton.setBounds(x + 70, 110, 40, 20);
+	soloButton.setBounds(x + 10, y + 135, 40, 20);
+	muteButton.setBounds(x + 73, y + 135, 40, 20);
 
-	inputMicGainKnob.setBounds(x + 5, 30, 100, 80);
+	//muteLabel.setBounds(x, y + 155, 40, 20);
+	indMute.setBounds(x + 78, y + 165, 15, 15);
 
-	autoButton.setBounds(x + 10, y + 280, 40, 20);
-	manualButton.setBounds(x + 70, y + 280, 40, 20);
+	levelLabel.setBounds(x, y + 165, 40, 20);
+	smplMtr.setBounds(x, y + 190, 40, 200);
+	smplMtr.setColour(Label::outlineColourId, labelColour);
+
+	for (int i = 0; i < 14; i++) meterLabels[i]->setBounds(x + 38, smplMtr.getY() + i * smplMtr.getHeight() / 14, 30, smplMtr.getHeight() / 14);
+
+	attenuationSlider->setBounds(x + 70, y + 190, 30, 200);
+	//for (int i = 0; i < 7; i++) sliderLabels[i]->setBounds(x + 88, 192 + 28.57*i/*i*smplMtr.getMeterSize()/6*/, 25, ratio2);	
+	for (int i = 0; i < 7; i++)
+	{
+		sliderLabels[i]->setBounds(x + 88, 
+			attenuationSlider->getY() + i * attenuationSlider->getHeight()/7, 
+			25, 
+			attenuationSlider->getHeight() / 7);
+	}
+
+	autoButton.setBounds(x + 10, y + 400, 40, 20);
+	manualButton.setBounds(x + 73, y + 400, 40, 20);
 
 	channelFrame.setBounds(getLocalBounds());
 }
@@ -214,13 +224,14 @@ bool MicInputChannel::getActiveStatus()
 void MicInputChannel::setMicLabelText(String text)
 {
 	micNr.setJustificationType(Justification::centred);
-	micNr.setText("Mic " + text, dontSendNotification);
+	micNr.setText("Channel " + text, dontSendNotification);
 	micNr.setColour(Label::textColourId, labelColour);
+	micNr.setColour(Label::outlineColourId, Colours::red);
 }
 
 void MicInputChannel::setMicNameText(String text)
 {
-	micName.setJustificationType(Justification::centred);
+	//micName.setJustificationType(Justification::centred);
 	micName.setText("Microphone " + text, dontSendNotification);
 	micName.setColour(Label::textColourId, labelColour);
 }

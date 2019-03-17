@@ -20,15 +20,15 @@ AutomixerPluginAudioProcessorEditor::AutomixerPluginAudioProcessorEditor (Automi
 	setResizable(true, true);
 	setSize(1280, 800);
 
-	addAndMakeVisible(micInChannelComp);
-	micInChannelComp.toFront(false);
-
-	addAndMakeVisible(outputChannel);
 	addAndMakeVisible(mainFrame);
-
+	addAndMakeVisible(outputChannel);
 	addAndMakeVisible(thresholdComponent);
+
 	addAndMakeVisible(compressor);
 	addAndMakeVisible(micGroupsComp);
+
+	addAndMakeVisible(micInChannelComp);
+	//micInChannelComp.toFront(false);
 }
 
 AutomixerPluginAudioProcessorEditor::~AutomixerPluginAudioProcessorEditor()

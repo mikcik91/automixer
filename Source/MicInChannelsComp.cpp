@@ -21,6 +21,7 @@ MicInChannelsComp::MicInChannelsComp(int newMicNr)
 		micEditorArray.add(micChannelElement);
 		addAndMakeVisible(micEditorArray[i]);
 		micEditorArray[i]->setMicLabelText(String(i+1));
+		micEditorArray[i]->setMicNameText(String(i + 1));
 	}
 }
 

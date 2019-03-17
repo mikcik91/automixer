@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<JUCERPROJECT id="JWYelc" name="AutomixerPlugin" projectType="audioplug" jucerVersion="5.4.1"
+              pluginChannelConfigs="8,2" pluginFormats="buildStandalone,buildVST3">
+  <MAINGROUP id="DIldL7" name="AutomixerPlugin">
+    <GROUP id="{73123C14-8066-1EA3-7205-B7DCD5EA1CA5}" name="Source">
+      <FILE id="pDjs5v" name="MicInChannelsComp.cpp" compile="1" resource="0"
+            file="Source/MicInChannelsComp.cpp"/>
+      <FILE id="PWmnsq" name="MicInChannelsComp.h" compile="0" resource="0"
+            file="Source/MicInChannelsComp.h"/>
+      <FILE id="T84AL9" name="CompressorComponent.cpp" compile="1" resource="0"
+            file="Source/CompressorComponent.cpp"/>
+      <FILE id="ZHXyNX" name="CompressorComponent.h" compile="0" resource="0"
+            file="Source/CompressorComponent.h"/>
+      <FILE id="b44bhg" name="ThresholdComponent.cpp" compile="1" resource="0"
+            file="Source/ThresholdComponent.cpp"/>
+      <FILE id="ifQF4d" name="ThresholdComponent.h" compile="0" resource="0"
+            file="Source/ThresholdComponent.h"/>
+      <FILE id="XocLi7" name="IndicatorRound.h" compile="0" resource="0"
+            file="Source/IndicatorRound.h"/>
+      <FILE id="H0Mi05" name="ThresholdKnob.h" compile="0" resource="0" file="Source/ThresholdKnob.h"/>
+      <FILE id="JDKWVs" name="Frame.h" compile="0" resource="0" file="Source/Frame.h"/>
+      <FILE id="YxnMGS" name="OutputStereoChannel.cpp" compile="1" resource="0"
+            file="Source/OutputStereoChannel.cpp"/>
+      <FILE id="dfucwR" name="OutputStereoChannel.h" compile="0" resource="0"
+            file="Source/OutputStereoChannel.h"/>
+      <FILE id="pSVcd5" name="Indicator.h" compile="0" resource="0" file="Source/Indicator.h"/>
+      <FILE id="x9PMXf" name="MicInputChannel.cpp" compile="1" resource="0"
+            file="Source/MicInputChannel.cpp"/>
+      <FILE id="mWX8uy" name="MicInputChannel.h" compile="0" resource="0"
+            file="Source/MicInputChannel.h"/>
+      <FILE id="N3phFA" name="MicGroupsComponent.cpp" compile="1" resource="0"
+            file="Source/MicGroupsComponent.cpp"/>
+      <FILE id="p30yP1" name="MicGroupsComponent.h" compile="0" resource="0"
+            file="Source/MicGroupsComponent.h"/>
+      <FILE id="fhj6Sz" name="SimpleMeter.h" compile="0" resource="0" file="Source/SimpleMeter.h"/>
+      <FILE id="RjQkwg" name="PluginProcessor.cpp" compile="1" resource="0"
+            file="Source/PluginProcessor.cpp"/>
+      <FILE id="IREYt8" name="PluginProcessor.h" compile="0" resource="0"
+            file="Source/PluginProcessor.h"/>
+      <FILE id="d5jVmk" name="PluginEditor.cpp" compile="1" resource="0"
+            file="Source/PluginEditor.cpp"/>
+      <FILE id="J31TiA" name="PluginEditor.h" compile="0" resource="0" file="Source/PluginEditor.h"/>
+    </GROUP>
+  </MAINGROUP>
+  <EXPORTFORMATS>
+    <VS2017 targetFolder="Builds/VisualStudio2017">
+      <CONFIGURATIONS>
+        <CONFIGURATION isDebug="1" name="Debug" prebuildCommand="cd $(OutDir)&#10;del /q *"/>
+        <CONFIGURATION isDebug="0" name="Release"/>
+      </CONFIGURATIONS>
+      <MODULEPATHS>
+        <MODULEPATH id="juce_audio_basics" path="../JUCE/modules"/>
+        <MODULEPATH id="juce_audio_devices" path="../JUCE/modules"/>
+        <MODULEPATH id="juce_audio_formats" path="../JUCE/modules"/>
+        <MODULEPATH id="juce_audio_plugin_client" path="../JUCE/modules"/>
+        <MODULEPATH id="juce_audio_processors" path="../JUCE/modules"/>
+        <MODULEPATH id="juce_audio_utils" path="../JUCE/modules"/>
+        <MODULEPATH id="juce_core" path="../JUCE/modules"/>
+        <MODULEPATH id="juce_cryptography" path="../JUCE/modules"/>
+        <MODULEPATH id="juce_data_structures" path="../JUCE/modules"/>
+        <MODULEPATH id="juce_events" path="../JUCE/modules"/>
+        <MODULEPATH id="juce_graphics" path="../JUCE/modules"/>
+        <MODULEPATH id="juce_gui_basics" path="../JUCE/modules"/>
+        <MODULEPATH id="juce_gui_extra" path="../JUCE/modules"/>
+        <MODULEPATH id="juce_opengl" path="../JUCE/modules"/>
+        <MODULEPATH id="juce_video" path="../JUCE/modules"/>
+      </MODULEPATHS>
+    </VS2017>
+  </EXPORTFORMATS>
+  <MODULES>
+    <MODULE id="juce_audio_basics" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_audio_devices" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_audio_formats" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_audio_plugin_client" showAllCode="1" useLocalCopy="0"
+            useGlobalPath="1"/>
+    <MODULE id="juce_audio_processors" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_audio_utils" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_core" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_cryptography" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_data_structures" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_events" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_graphics" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_gui_basics" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_gui_extra" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_opengl" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_video" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+  </MODULES>
+  <LIVE_SETTINGS>
+    <WINDOWS/>
+  </LIVE_SETTINGS>
+  <JUCEOPTIONS JUCE_VST3_CAN_REPLACE_VST2="0" JUCE_STRICT_REFCOUNTEDPOINTER="1"/>
+</JUCERPROJECT>

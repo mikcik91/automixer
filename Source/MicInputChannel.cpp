@@ -1,0 +1,278 @@
+/*
+  ==============================================================================
+
+	SourceCode.cpp
+	Created: 21 Feb 2019 10:42:15pm
+	Author:  mikol
+
+  ==============================================================================
+*/
+
+#include "MicInputChannel.h"
+
+MicInputChannel::MicInputChannel()
+{
+	labelColour = juce::Colours::lightgrey;
+
+	addAndMakeVisible(micNr);
+	addAndMakeVisible(micName);
+
+	addAndMakeVisible(levelLabel);
+	levelLabel.setJustificationType(Justification::centred);
+	levelLabel.setColour(Label::textColourId, labelColour);
+	addAndMakeVisible(smplMtr);
+	addAndMakeVisible(ind);
+
+	ratio2 = smplMtr.getRatio();
+
+	currentRMS = -60.0f;
+	endRMS = -60.0f;
+
+	startTimer(0, 1);
+	startTimer(1, 80);
+	startTimer(2, 1);
+
+	Font font;
+	font.setHeight(12);
+
+	for (int i = 0; i < 14; i++)
+	{
+		meterLabel = new Label;
+		meterLabel->setJustificationType(Justification::centred);
+		meterLabel->setFont(font);
+		meterLabel->setColour(Label::textColourId, labelColour);
+		meterLabels.add(meterLabel);
+
+		addAndMakeVisible(meterLabels[i]);
+	}
+
+	meterLabels[0]->setText("-60", dontSendNotification);
+	meterLabels[1]->setText("-40", dontSendNotification);
+	meterLabels[2]->setText("-28", dontSendNotification);
+	meterLabels[3]->setText("-20", dontSendNotification);
+	meterLabels[4]->setText("-16", dontSendNotification);
+	meterLabels[5]->setText("-12", dontSendNotification);
+	meterLabels[6]->setText("-8", dontSendNotification);
+	meterLabels[7]->setText("-4", dontSendNotification);
+	meterLabels[8]->setText("-2", dontSendNotification);
+	meterLabels[9]->setText(" 0", dontSendNotification);
+	meterLabels[10]->setText(" 2", dontSendNotification);
+	meterLabels[11]->setText(" 4", dontSendNotification);
+	meterLabels[12]->setText(" 6", dontSendNotification);
+	meterLabels[13]->setText(" 8", dontSendNotification);
+
+	attenuationSlider = new Slider;
+	attenuationSlider->setSliderStyle(Slider::LinearVertical);
+	attenuationSlider->setRange(-18.0, 0.0);
+	attenuationSlider->setTextBoxStyle(Slider::NoTextBox, false, 90, 0);
+	attenuationSlider->setPopupDisplayEnabled(true, false, this);
+	startSliderValue = 0.0f;
+	endSliderValue = 0.0f;
+	attenuationSlider->setValue(startSliderValue);
+
+	addAndMakeVisible(attenuationSlider);
+
+	for (int i = 0; i < 7; i++)
+	{	
+		sliderLabel = new Label;
+		sliderLabel->setJustificationType(Justification::centred);
+		sliderLabel->setFont(font);
+		sliderLabel->setColour(juce::Label::textColourId, labelColour);
+		sliderLabels.add(sliderLabel);
+		addAndMakeVisible(sliderLabels[i]);
+		sliderLabels[i]->setText(String(((-1)*i * 3)), dontSendNotification);
+	}
+
+	muteLabel.setJustificationType(Justification::centred);
+	muteLabel.setFont(font);
+	muteLabel.setColour(juce::Label::textColourId, labelColour);
+	muteLabel.setText("Mute", dontSendNotification);
+	addAndMakeVisible(muteLabel);
+
+	//setSize(132, 280);
+
+	addAndMakeVisible(channelFrame);
+	addAndMakeVisible(indMute);
+
+	//soloButton.onClick = [this] { processor.cabinetSimParam->operator= (cabinetSimButton.getToggleState()); };
+	soloButton.setButtonText("S");
+	soloButton.setToggleState(true, NotificationType::dontSendNotification);
+	addAndMakeVisible(soloButton);
+	soloButton.setAlwaysOnTop(true);
+
+	//soloButton.onClick = [this] { processor.cabinetSimParam->operator= (cabinetSimButton.getToggleState()); };
+	muteButton.setButtonText("M");
+	muteButton.setToggleState(true, NotificationType::dontSendNotification);
+	addAndMakeVisible(muteButton);
+	muteButton.setAlwaysOnTop(true);
+
+	addAndMakeVisible(inputMicGainKnob);
+	//inputMicGainKnob.setLookAndFeel(&lf);
+	inputMicGainKnob.setRange(-60.f, 18.f, 0.01f);
+	inputMicGainKnob.setValue(0.f);
+	inputMicGainKnob.setTextValueSuffix(" dB");
+	inputMicGainKnob.setSliderStyle(Slider::Rotary);
+	inputMicGainKnob.setTextBoxStyle(Slider::TextBoxAbove, false, 80, 20);
+	inputMicGainKnob.setAlwaysOnTop(true);
+
+	//soloButton.onClick = [this] { processor.cabinetSimParam->operator= (cabinetSimButton.getToggleState()); };
+	autoButton.setButtonText("AUTO");
+	autoButton.setToggleState(true, NotificationType::dontSendNotification);
+	addAndMakeVisible(autoButton);
+	autoButton.setAlwaysOnTop(true);
+
+	//soloButton.onClick = [this] { processor.cabinetSimParam->operator= (cabinetSimButton.getToggleState()); };
+	manualButton.setButtonText("MANUAL");
+	manualButton.setToggleState(false, NotificationType::dontSendNotification);
+	addAndMakeVisible(manualButton);
+	manualButton.setAlwaysOnTop(true);
+}
+
+MicInputChannel::~MicInputChannel() 
+{
+	delete attenuationSlider;
+}
+
+void MicInputChannel::paint(Graphics& g)
+{
+	g.fillAll(getLookAndFeel().findColour(ResizableWindow::backgroundColourId));
+
+	//g.setColour(Colours::lightgrey);
+	//g.drawRect((float)getLocalBounds().getX(), (float)getLocalBounds().getY(), (float)getLocalBounds().getWidth(), (float)getLocalBounds().getHeight(), 0.2f);
+}
+
+void MicInputChannel::resized()
+{
+	int x = 10;
+	int y = 10;// 130;
+	micNr.setBounds(getWidth()/2-20, y + 10, 40, 20);
+	//ind.setBounds(x, y + 20, 40, 20);
+	levelLabel.setBounds(x, 170, 40, 20);
+	smplMtr.setBounds(x, 190, 40, 200);
+	muteLabel.setBounds(x, 150, 40, 20);
+	indMute.setBounds(x + 70, 150, 15, 15);
+
+	for (int i = 0; i < 14; i++) meterLabels[i]->setBounds(x + 38, 375 - i * ratio2, 30, ratio2);
+	attenuationSlider->setBounds(x + 65, 185, 30, 200);
+	for (int i = 0; i < 7; i++) sliderLabels[i]->setBounds(x + 88, 192 + 28.57*i/*i*smplMtr.getMeterSize()/6*/, 25, ratio2);
+	
+	soloButton.setBounds(x+10, 110, 40, 20);
+	muteButton.setBounds(x + 70, 110, 40, 20);
+
+	inputMicGainKnob.setBounds(x + 5, 30, 100, 80);
+
+	autoButton.setBounds(x + 10, y + 280, 40, 20);
+	manualButton.setBounds(x + 70, y + 280, 40, 20);
+
+	channelFrame.setBounds(getLocalBounds());
+}
+
+void MicInputChannel::setCurrentRMS(float newRMS)
+{
+	float newValue = jlimit((-1)*smplMtr.getMeterSize() + 10.0f, 10.0f, newRMS);
+	//ramp(currentRMS, newValue, 0.01);
+	currentRMS = newValue;
+}
+
+void MicInputChannel::setSliderValue(float newValue)
+{
+	endSliderValue = newValue;
+}
+
+void MicInputChannel::timerCallback(int timerID)
+{
+	if (timerID == 0)
+	{
+		ind.setThreshold(currentRMS);
+		indMute.setMute(mute);
+	}
+	else if (timerID == 1)
+	{
+		simpleLinRampMeter(currentRMS, endRMS, 0.1f, smplMtr, levelLabel);
+	}
+	else if (timerID == 2)
+	{
+		simpleLinRamp(startSliderValue, endSliderValue, 0.1f, attenuationSlider);
+	}
+}
+
+void MicInputChannel::setMute(bool newMute)
+{
+	mute = newMute;
+}
+
+void MicInputChannel::setActive(bool activeStatus)
+{
+	active = activeStatus;
+}
+
+bool MicInputChannel::getActiveStatus()
+{
+	return active;
+}
+
+void MicInputChannel::setMicLabelText(String text)
+{
+	micNr.setJustificationType(Justification::centred);
+	micNr.setText("Mic " + text, dontSendNotification);
+	micNr.setColour(Label::textColourId, labelColour);
+}
+
+void MicInputChannel::setMicNameText(String text)
+{
+	micName.setJustificationType(Justification::centred);
+	micName.setText("Microphone " + text, dontSendNotification);
+	micName.setColour(Label::textColourId, labelColour);
+}
+
+void MicInputChannel::simpleLinRamp(float &startVal, float &endVal, float step, Slider *slider)
+{
+	if (endVal == startVal)
+	{
+		float tmp = endVal;
+		startVal = tmp;
+		slider->setValue(startVal);
+		//attenuationSlider->repaint();
+	}
+	if (endVal > startVal)
+	{
+		startVal = startVal + step;
+		slider->setValue(startVal);
+		//attenuationSlider->repaint();
+	}
+	if (endVal < startVal)
+	{
+		startVal = startVal - step;
+		slider->setValue(startVal);
+		//attenuationSlider->repaint();
+	}
+}
+
+void MicInputChannel::simpleLinRampMeter(float &startVal, float &endVal, float step, SimpleMeter &smplMtr1, Label &levelLabel)
+{
+	if (endVal == startVal)
+	{
+		float tmp = endVal;
+		startVal = tmp;
+		smplMtr.setLevel(startVal);
+		float currRMS = roundf(startVal * 100) / 100;
+		if (currRMS == -60.0f) levelLabel.setText(String(currRMS) + ".00", dontSendNotification);
+		else levelLabel.setText(String(currRMS), dontSendNotification);
+	}
+	if (endVal > startVal)
+	{
+		startVal = startVal + step;
+		smplMtr1.setLevel(currentRMS);
+		float currRMS = roundf(currentRMS * 100) / 100;
+		if (currRMS == -60.0f) levelLabel.setText(String(currRMS) + ".00", dontSendNotification);
+		else levelLabel.setText(String(currRMS), dontSendNotification);
+	}
+	if (endVal < startVal)
+	{
+		startVal = startVal - step;
+		smplMtr1.setLevel(currentRMS);
+		float currRMS = roundf(currentRMS * 100) / 100;
+		if (currRMS == -60.0f) levelLabel.setText(String(currRMS) + ".00", dontSendNotification);
+		else levelLabel.setText(String(currRMS), dontSendNotification);
+	}
+}

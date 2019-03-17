@@ -17,12 +17,13 @@ ThresholdComponent::ThresholdComponent()
 	Font font;
 	font.setHeight(14);
 	labelColour = juce::Colours::lightgrey;
+
 	thresholdMeter.setType("THRESHOLD");
 	addAndMakeVisible(thresholdMeter);
-
 	
+	//setCurrentThreshold(-30.00);
 	addAndMakeVisible(thresholdValuesLabel);
-	thresholdValuesLabel.setText("-30.0", dontSendNotification);
+	thresholdValuesLabel.setText("-30.00 dB", dontSendNotification);
 	thresholdValuesLabel.setJustificationType(Justification::centred);
 	thresholdValuesLabel.setFont(font);
 	thresholdValuesLabel.setColour(Label::textColourId, labelColour);
@@ -51,7 +52,10 @@ ThresholdComponent::ThresholdComponent()
 	thresholdLabel.setColour(Label::textColourId, labelColour);
 
 	addAndMakeVisible(gateKnobLabel);
-	gateKnobLabel.setText("Gate", dontSendNotification);
+	String gateLabelText;
+	gateLabelText << "Gate\n";
+	gateLabelText << "Level";
+	gateKnobLabel.setText(gateLabelText, dontSendNotification);
 	gateKnobLabel.setJustificationType(Justification::centred);
 	gateKnobLabel.setFont(font);
 	gateKnobLabel.setColour(Label::textColourId, labelColour);
@@ -107,9 +111,9 @@ ThresholdComponent::ThresholdComponent()
 	meterLabels[1]->setText(" 4", dontSendNotification);
 	meterLabels[0]->setText(" 8", dontSendNotification);
 
-	startTimerHz(30);
-
-	setSize(300, 400);
+	setCurrentThreshold(-30.00);
+	startTimer(50);
+	//setSize(300, 400);
 }
 
 ThresholdComponent::~ThresholdComponent()
@@ -162,7 +166,19 @@ void ThresholdComponent::setCurrentThreshold(float newThreshold)
 	currentThreshold = jlimit((-1)*thresholdMeter.getMeterSize() + 10.0f, 10.0f, newThreshold);
 }
 
+void ThresholdComponent::setCurrentNOMLabel(int newNOM)
+{
+	currNOM = newNOM;
+}
+
 void ThresholdComponent::timerCallback()
 {
 	thresholdMeter.setLevel(currentThreshold);
+	float currThrsh = roundf(currentThreshold * 100) / 100;
+	if (currentThreshold == -30.f)
+	{
+		thresholdValuesLabel.setText("-30.00", dontSendNotification);
+	}
+	else thresholdValuesLabel.setText(String(currThrsh), dontSendNotification);
+	currentNomText.setText(String(currNOM), dontSendNotification);
 }

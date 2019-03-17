@@ -28,7 +28,8 @@ AutomixerPluginAudioProcessorEditor::AutomixerPluginAudioProcessorEditor (Automi
 	addAndMakeVisible(micGroupsComp);
 
 	addAndMakeVisible(micInChannelComp);
-	//micInChannelComp.toFront(false);
+
+	startTimer(80);
 }
 
 AutomixerPluginAudioProcessorEditor::~AutomixerPluginAudioProcessorEditor()
@@ -74,5 +75,5 @@ void AutomixerPluginAudioProcessorEditor::resized()
 
 void AutomixerPluginAudioProcessorEditor::timerCallback()
 {
-
+	thresholdComponent.setCurrentNOMLabel(processor.getNOM());
 }

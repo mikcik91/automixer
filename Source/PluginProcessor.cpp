@@ -144,7 +144,9 @@ bool AutomixerPluginAudioProcessor::isBusesLayoutSupported(const BusesLayout& la
 void AutomixerPluginAudioProcessor::processBlock(AudioBuffer<float>& buffer, MidiBuffer& midiMessages)
 {
 	auto *editor = dynamic_cast<AutomixerPluginAudioProcessorEditor*>(getActiveEditor());
-	int NOM = inputMicChannelsNumber;
+	NOM = inputMicChannelsNumber;
+	int maxNOM = 2;
+
 	int tempValueDbMic = 0.f;
 
 	if (editor != nullptr)
@@ -179,7 +181,7 @@ void AutomixerPluginAudioProcessor::processBlock(AudioBuffer<float>& buffer, Mid
 			{
 				editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->setActive(true);
 			}
-			
+
 			editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->setCurrentRMS(rmsValueDbMic);
 
 			if (rmsValueDbMic > currentThreshold)
@@ -262,13 +264,7 @@ AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 	return new AutomixerPluginAudioProcessor();
 }
 
-int AutomixerPluginAudioProcessor::checkNOM()
+int AutomixerPluginAudioProcessor::getNOM()
 {
-	int NOM = 0;
-	for (auto channelIn = 0; channelIn < inputMicChannelsNumber; ++channelIn)
-	{
-
-	}
-
 	return NOM;
 }

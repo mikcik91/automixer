@@ -14,6 +14,7 @@ MicInputChannel::MicInputChannel()
 {
 	labelColour = juce::Colours::lightgrey;
 
+	addAndMakeVisible(channelFrame);
 	addAndMakeVisible(micNr);
 	addAndMakeVisible(micName);
 
@@ -46,20 +47,20 @@ MicInputChannel::MicInputChannel()
 		addAndMakeVisible(meterLabels[i]);
 	}
 
-	meterLabels[0]->setText("-60", dontSendNotification);
-	meterLabels[1]->setText("-40", dontSendNotification);
-	meterLabels[2]->setText("-28", dontSendNotification);
-	meterLabels[3]->setText("-20", dontSendNotification);
-	meterLabels[4]->setText("-16", dontSendNotification);
-	meterLabels[5]->setText("-12", dontSendNotification);
-	meterLabels[6]->setText("-8", dontSendNotification);
-	meterLabels[7]->setText("-4", dontSendNotification);
-	meterLabels[8]->setText("-2", dontSendNotification);
-	meterLabels[9]->setText(" 0", dontSendNotification);
-	meterLabels[10]->setText(" 2", dontSendNotification);
-	meterLabels[11]->setText(" 4", dontSendNotification);
-	meterLabels[12]->setText(" 6", dontSendNotification);
-	meterLabels[13]->setText(" 8", dontSendNotification);
+	meterLabels[13]->setText("-60", dontSendNotification);
+	meterLabels[12]->setText("-40", dontSendNotification);
+	meterLabels[11]->setText("-28", dontSendNotification);
+	meterLabels[10]->setText("-20", dontSendNotification);
+	meterLabels[9]->setText("-16", dontSendNotification);
+	meterLabels[8]->setText("-12", dontSendNotification);
+	meterLabels[7]->setText("-8", dontSendNotification);
+	meterLabels[6]->setText("-4", dontSendNotification);
+	meterLabels[5]->setText("-2", dontSendNotification);
+	meterLabels[4]->setText(" 0", dontSendNotification);
+	meterLabels[3]->setText(" 2", dontSendNotification);
+	meterLabels[2]->setText(" 4", dontSendNotification);
+	meterLabels[1]->setText(" 6", dontSendNotification);
+	meterLabels[0]->setText(" 8", dontSendNotification);
 
 	attenuationSlider = new Slider;
 	attenuationSlider->setSliderStyle(Slider::LinearVertical);
@@ -91,7 +92,6 @@ MicInputChannel::MicInputChannel()
 
 	//setSize(132, 280);
 
-	addAndMakeVisible(channelFrame);
 	addAndMakeVisible(indMute);
 
 	//soloButton.onClick = [this] { processor.cabinetSimParam->operator= (cabinetSimButton.getToggleState()); };

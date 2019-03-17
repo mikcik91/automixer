@@ -30,6 +30,7 @@ public:
 	Slider & getThresholdSlider();
 	SimpleMeter & getThresholdMeter();
 	void setCurrentThreshold(float newThreshold);
+	void setCurrentNOMLabel(int newNOM);
 	void timerCallback();
 
 private:
@@ -51,6 +52,8 @@ private:
 
 	OwnedArray<Label> meterLabels;
 	Label *meterLabel;
+
+	int currNOM;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ThresholdComponent)
 };

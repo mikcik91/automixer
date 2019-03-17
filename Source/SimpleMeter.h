@@ -96,11 +96,57 @@ public:
 
 			g.addTransform(AffineTransform::verticalFlip((float)getHeight()));
 
-			g.setColour(Colours::red);
-			// scaled for 0.0 to 1.0 based on the height of the meter
-			float newLevel;// = (float)getHeight() * level;
-			if (level < 0) newLevel = meterSize + level; else newLevel = level;
-			g.fillRect(2.0f, 2.0f, (float)getWidth()-4, (newLevel*getHeight()/meterSize)-4);
+			//block = (numEl*(meterSize - meterSize/7.f - (-1)*(level)) / meterSize);
+			//block = (log2(60 / ((-1)*level)))*numEl / 10;
+
+			if (level < -60.0f) block = 0;
+			if (level >= -60.0f && level < -40.0f) block = 1;
+			if (level >= -40.0f && level < -28.0f) block = 2;
+			if (level >= -28.0f && level < -20.0f) block = 3;
+			if (level >= -20.0f && level < -16.0f) block = 4;
+			if (level >= -16.0f && level < -12.0f) block = 5;
+			if (level >= -12.0f && level < -8.0f) block = 6;
+			if (level >= -8.0f && level < -4.0f) block = 7;
+			if (level >= -4.0f && level < -2.0f) block = 8;
+			if (level >= -2.0f && level < 0.0f) block = 9;
+			if (level >= 0.0f && level < 2.0f) block = 10;
+			if (level >= 2.0f && level < 4.0f) block = 11;
+			if (level >= 4.0f && level < 6.0f) block = 12;
+			if (level >= 6.0f && level < 8.0f) block = 13;
+			if (level >= 8.0f) block = 14;
+
+			for (int i = 0; i < block; i++)
+			{
+				if (i <= (int)(numEl / 4))
+				{
+					g.setColour(Colours::green);
+				}
+				if (i > (int)(numEl / 4) && i <= (int)(numEl / 2))
+				{
+					g.setColour(Colours::green);
+				}
+				if (i == (int)(numEl / 1.714))
+				{
+					g.setColour(Colours::green);
+				}
+				if (i == (int)(numEl / 1.5))
+				{
+					g.setColour(Colours::green);
+				}
+				if (i > (int)(numEl / 1.5) && i <= (int)(numEl / 1.333))
+				{
+					g.setColour(Colours::green);
+				}
+				if (i > (int)(numEl / 1.333) && i <= (int)(numEl / 1.2))
+				{
+					g.setColour(Colours::green);
+				}
+				if (i == (int)(numEl / 1.09))
+				{
+					g.setColour(Colours::green);
+				}
+				g.fillRect(space, i*ratio + space, (float)getWidth() - deltaWidth, ratio - space);
+			}
 		}
 
     }

@@ -114,6 +114,8 @@ ThresholdComponent::ThresholdComponent()
 	setCurrentThreshold(-30.00);
 	startTimer(50);
 	//setSize(300, 400);
+	String sss = currentMaxNomText.getText();
+	int yyy;
 }
 
 ThresholdComponent::~ThresholdComponent()
@@ -169,6 +171,11 @@ void ThresholdComponent::setCurrentThreshold(float newThreshold)
 void ThresholdComponent::setCurrentNOMLabel(int newNOM)
 {
 	currNOM = newNOM;
+}
+
+TextEditor &ThresholdComponent::getCurrentMaxNOMText()
+{
+	return currentMaxNomText;
 }
 
 void ThresholdComponent::timerCallback()

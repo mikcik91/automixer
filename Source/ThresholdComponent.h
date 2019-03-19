@@ -31,6 +31,7 @@ public:
 	SimpleMeter & getThresholdMeter();
 	void setCurrentThreshold(float newThreshold);
 	void setCurrentNOMLabel(int newNOM);
+	TextEditor &getCurrentMaxNOMText();
 	void timerCallback();
 
 private:

@@ -216,6 +216,11 @@ void MicInputChannel::setActive(bool activeStatus)
 	active = activeStatus;
 }
 
+float MicInputChannel::getRMS()
+{
+	return currentRMS;
+}
+
 bool MicInputChannel::getActiveStatus()
 {
 	return active;

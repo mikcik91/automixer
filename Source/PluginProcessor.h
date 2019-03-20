@@ -59,6 +59,22 @@ public:
 	void setStateInformation(const void* data, int sizeInBytes) override;
 	int getNOM();
 
+	int indexOfMinElOfArray(float *rmsArr, int newSize)
+	{
+		std::cout << "size: " << newSize << "\n";
+		float min = rmsArr[0];
+		int minIndex = 0;
+		for (int index = 0; index < newSize; index++)
+		{
+			if (rmsArr[index] < min)
+			{
+				min = rmsArr[index];
+				minIndex = index;
+			}
+		}
+		return minIndex;
+	}
+
 private:
     //==============================================================================
 	AudioIODevice * device;

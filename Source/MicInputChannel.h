@@ -44,6 +44,8 @@ public:
 	void setActive(bool activeStatus);
 	bool getActiveStatus();
 
+	float getRMS();
+
 private:
 	//static int counter;
 	Label micNr;

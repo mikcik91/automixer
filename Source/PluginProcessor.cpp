@@ -147,14 +147,18 @@ void AutomixerPluginAudioProcessor::processBlock(AudioBuffer<float>& buffer, Mid
 	NOM = inputMicChannelsNumber;
 	int trueNOM = 0;
 	int counter = 0;
-	int tempValueDbMic = 0.f;
+	float tempValueDbMic = 0.f;
+	float rmsArr[8];
+	int minRMSIndex = 0;
+	float currRMS = 0;
+	float prevRMS = 0;
+	float min;
 
 	if (editor != nullptr)
 	{
 		String maxNOM_text = (editor->getThresholdComponent().getCurrentMaxNOMText().getText());
 		int maxNOM = maxNOM_text.getIntValue();
-
-		editor->getThresholdComponent();
+ 
 		float currentThreshold = editor->getThresholdComponent().getThresholdSlider().getValue();
 
 		for (auto channelIn = 0; channelIn < inputMicChannelsNumber; ++channelIn)
@@ -185,48 +189,47 @@ void AutomixerPluginAudioProcessor::processBlock(AudioBuffer<float>& buffer, Mid
 				editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->setActive(true);
 			}
 
-			//editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->setCurrentRMS(rmsValueDbMic);
-
-			if (rmsValueDbMic > currentThreshold)
-			{
-				currentThreshold = rmsValueDbMic;
-				editor->getThresholdComponent().setCurrentThreshold(currentThreshold);
-			}
-			//------------------------------------------------
-
-			// array of rms values - choose i.e. 6(maxNOM) highest values
 			bool channelMutePre = editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->getMute();
-			Array<float> rmsArr;
+			//--------------------------------
+			currRMS = editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->getRMS();
 
+			rmsArr[channelIn] = currRMS;
+
+			if (currRMS < -59.f)
+			{
+				rmsArr[channelIn] = 1000.f;
+			}
+			//--------------------------------
 			if (!channelMutePre)
 			{
 				counter++;
 				if (counter > maxNOM)
 				{
-					size_t min = 0;
-
-					int n = sizeof(rmsArr) / sizeof(rmsArr);
-
-					for (size_t i = 0; i < counter/*n*/; i++)
-					{
-						if (rmsArr[min] < rmsArr[i]) min = i;
-					}
-
-					float element_test = rmsArr[min];
-
-					if (rmsValueDbMic < element_test/*rmsArr.minVal*/)
-					{
-						//mute channel
-						inBuffer.applyGain(channelIn, 0, buffer.getNumSamples(), 0.f); //SPRAWDZ CZY SETMUTE TEGO NIE ZAWIAERA JUZ
-						editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->setMute(true);
-					}
-					else
-					{
-						rmsArr.insert(min, rmsValueDbMic);
-					}
+					minRMSIndex = indexOfMinElOfArray(rmsArr, 8);
+					inBuffer.applyGain(minRMSIndex, 0, buffer.getNumSamples(), 0.f);
+					editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(minRMSIndex)->setMute(true);
 				}
-				else rmsArr.add(rmsValueDbMic);
 			}
+			/*
+			currRMS = editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->getRMS();
+
+			rmsArr[channelIn] = currRMS;
+
+			if (currRMS < -59.f)
+			{
+				rmsArr[channelIn] = 1000.f;
+			}
+
+			if (channelIn == 7)
+			{
+				if (counter > maxNOM)
+				{
+					minRMSIndex = indexOfMinElOfArray(rmsArr, 8);
+					inBuffer.applyGain(minRMSIndex, 0, buffer.getNumSamples(), 0.f);
+					editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(minRMSIndex)->setMute(true);
+				}
+			}
+			*/
 			//-----------------------------------
 			rmsValueDbMic = Decibels::gainToDecibels(inBuffer.getRMSLevel(channelIn, 0, buffer.getNumSamples()));
 			editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->setCurrentRMS(rmsValueDbMic);
@@ -234,10 +237,23 @@ void AutomixerPluginAudioProcessor::processBlock(AudioBuffer<float>& buffer, Mid
 
 			bool channelMutePost = editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->getMute();
 
-			if (!channelMutePost) trueNOM++;
+			if (!channelMutePost)
+			{
+				trueNOM++;
+			}
 
 			NOM = trueNOM;
 
+			//******************************************
+			bool thresholdPreMute = editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->getMute();
+			if (rmsValueDbMic > currentThreshold)
+			{
+				if (!thresholdPreMute)
+				{
+					currentThreshold = rmsValueDbMic;
+					editor->getThresholdComponent().setCurrentThreshold(currentThreshold);
+				}
+			}
 			//-------------------------------------------------
 		}
 
@@ -250,7 +266,8 @@ void AutomixerPluginAudioProcessor::processBlock(AudioBuffer<float>& buffer, Mid
 			for (auto channelIn = 0; channelIn < inputMicChannelsNumber; ++channelIn)
 			{
 				bool test = editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->getActiveStatus();
-				if (test)
+				bool test2 = editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->getMute();
+				if (test && !test2)
 				{
 					editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->setSliderValue(outputDb);
 				}

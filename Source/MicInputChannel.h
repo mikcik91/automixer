@@ -44,6 +44,9 @@ public:
 	void setActive(bool activeStatus);
 	bool getActiveStatus();
 
+	Slider & getInputGainKnob();
+	void setMutedCauseOutOfRange(bool newVal);
+	bool isMutedCauseOutOfRange();
 	float getRMS();
 
 private:
@@ -82,5 +85,6 @@ private:
 	ToggleButton manualButton;
 
 	Slider inputMicGainKnob;
+	bool muteCauseOfOutOfRange;
 };
 

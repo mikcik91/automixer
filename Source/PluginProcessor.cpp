@@ -149,7 +149,7 @@ void AutomixerPluginAudioProcessor::processBlock(AudioBuffer<float>& buffer, Mid
 	int counter = 0;
 	float tempValueDbMic = 0.f;
 	float rmsArr[8];
-	int minRMSIndex = 0;
+	int minRMSIndex = 100;
 	float currRMS = 0;
 	float prevRMS = 0;
 	float min;
@@ -158,25 +158,30 @@ void AutomixerPluginAudioProcessor::processBlock(AudioBuffer<float>& buffer, Mid
 	{
 		String maxNOM_text = (editor->getThresholdComponent().getCurrentMaxNOMText().getText());
 		int maxNOM = maxNOM_text.getIntValue();
- 
+
 		float currentThreshold = editor->getThresholdComponent().getThresholdSlider().getValue();
 
 		for (auto channelIn = 0; channelIn < inputMicChannelsNumber; ++channelIn)
 		{
-			inBuffer.copyFrom(channelIn, 0, buffer.getReadPointer(channelIn), buffer.getNumSamples());
+			//****************************************
+			float inputGainDb = editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->getInputGainKnob().getValue();
+			float inputGain = Decibels::decibelsToGain(inputGainDb);
+			//****************************************
+			inBuffer.copyFrom(channelIn, 0, buffer.getReadPointer(channelIn), buffer.getNumSamples(), inputGain); // only gain param added, in the future change for applyGainRamp
+			//*************************************** 
 
 			tempValueDbMic = Decibels::gainToDecibels(inBuffer.getRMSLevel(channelIn, 0, buffer.getNumSamples()));
 
-			if (tempValueDbMic < currentThreshold)
-			{
-				inBuffer.applyGain(channelIn, 0, buffer.getNumSamples(), 0.f);
-				editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->setMute(true);
-				NOM--;
-			}
-			else
-			{
-				editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->setMute(false);
-			}
+				if (tempValueDbMic < currentThreshold)
+				{
+					inBuffer.applyGain(channelIn, 0, buffer.getNumSamples(), 0.f);
+					editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->setMute(true);
+					NOM--;
+				}
+				else
+				{
+					editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->setMute(false);
+				}
 
 			rmsValueDbMic = Decibels::gainToDecibels(inBuffer.getRMSLevel(channelIn, 0, buffer.getNumSamples()));
 
@@ -195,7 +200,7 @@ void AutomixerPluginAudioProcessor::processBlock(AudioBuffer<float>& buffer, Mid
 
 			rmsArr[channelIn] = currRMS;
 
-			if (currRMS < -59.f)
+			if (channelMutePre)
 			{
 				rmsArr[channelIn] = 1000.f;
 			}
@@ -203,33 +208,16 @@ void AutomixerPluginAudioProcessor::processBlock(AudioBuffer<float>& buffer, Mid
 			if (!channelMutePre)
 			{
 				counter++;
-				if (counter > maxNOM)
-				{
-					minRMSIndex = indexOfMinElOfArray(rmsArr, 8);
-					inBuffer.applyGain(minRMSIndex, 0, buffer.getNumSamples(), 0.f);
-					editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(minRMSIndex)->setMute(true);
-				}
 			}
-			/*
-			currRMS = editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->getRMS();
 
-			rmsArr[channelIn] = currRMS;
-
-			if (currRMS < -59.f)
+			if (counter > maxNOM)
 			{
-				rmsArr[channelIn] = 1000.f;
+				inBuffer.applyGain(channelIn, 0, buffer.getNumSamples(), 0.f);
+				editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->setMute(true);
+				editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->setSliderValue(0.0f);
+				//editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(minRMSIndex)->setMutedCauseOutOfRange(true);
 			}
 
-			if (channelIn == 7)
-			{
-				if (counter > maxNOM)
-				{
-					minRMSIndex = indexOfMinElOfArray(rmsArr, 8);
-					inBuffer.applyGain(minRMSIndex, 0, buffer.getNumSamples(), 0.f);
-					editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(minRMSIndex)->setMute(true);
-				}
-			}
-			*/
 			//-----------------------------------
 			rmsValueDbMic = Decibels::gainToDecibels(inBuffer.getRMSLevel(channelIn, 0, buffer.getNumSamples()));
 			editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->setCurrentRMS(rmsValueDbMic);

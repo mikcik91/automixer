@@ -126,6 +126,8 @@ MicInputChannel::MicInputChannel()
 	manualButton.setToggleState(false, NotificationType::dontSendNotification);
 	addAndMakeVisible(manualButton);
 	manualButton.setAlwaysOnTop(true);
+
+	muteCauseOfOutOfRange = false;
 }
 
 MicInputChannel::~MicInputChannel() 
@@ -211,6 +213,16 @@ void MicInputChannel::setMute(bool newMute)
 	mute = newMute;
 }
 
+void MicInputChannel::setMutedCauseOutOfRange(bool newVal)
+{
+	muteCauseOfOutOfRange = newVal;
+}
+
+bool MicInputChannel::isMutedCauseOutOfRange()
+{
+	return muteCauseOfOutOfRange;
+}
+
 void MicInputChannel::setActive(bool activeStatus)
 {
 	active = activeStatus;
@@ -224,6 +236,11 @@ float MicInputChannel::getRMS()
 bool MicInputChannel::getActiveStatus()
 {
 	return active;
+}
+
+Slider & MicInputChannel::getInputGainKnob()
+{
+	return inputMicGainKnob;
 }
 
 void MicInputChannel::setMicLabelText(String text)

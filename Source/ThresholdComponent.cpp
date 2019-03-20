@@ -102,13 +102,28 @@ ThresholdComponent::ThresholdComponent()
 
 		addAndMakeVisible(meterLabels[i]);
 	}
-
+	/*
 	meterLabels[6]->setText("-40", dontSendNotification);
 	meterLabels[5]->setText("-20", dontSendNotification);
 	meterLabels[4]->setText("-12", dontSendNotification);
 	meterLabels[3]->setText("-4", dontSendNotification);
 	meterLabels[2]->setText(" 0", dontSendNotification);
 	meterLabels[1]->setText(" 4", dontSendNotification);
+	meterLabels[0]->setText(" 8", dontSendNotification);
+	*/
+	meterLabels[13]->setText(" .", dontSendNotification);
+	meterLabels[12]->setText("-40", dontSendNotification);
+	meterLabels[11]->setText(" .", dontSendNotification);
+	meterLabels[10]->setText("-20", dontSendNotification);
+	meterLabels[9]->setText(" .", dontSendNotification);
+	meterLabels[8]->setText("-12", dontSendNotification);
+	meterLabels[7]->setText(" .", dontSendNotification);
+	meterLabels[6]->setText("-4", dontSendNotification);
+	meterLabels[5]->setText(" .", dontSendNotification);
+	meterLabels[4]->setText(" 0", dontSendNotification);
+	meterLabels[3]->setText(" .", dontSendNotification);
+	meterLabels[2]->setText(" 4", dontSendNotification);
+	meterLabels[1]->setText(" .", dontSendNotification);
 	meterLabels[0]->setText(" 8", dontSendNotification);
 
 	setCurrentThreshold(-30.00);
@@ -146,9 +161,9 @@ void ThresholdComponent::resized()
 	
 	thresholdLabel.setBounds(posXR, 15, 75, 35);
 	thresholdValuesLabel.setBounds(posXR, 60, 75, 20);
-	thresholdMeter.setBounds(posXR+10, 90, 40, 180);
+	thresholdMeter.setBounds(posXR+10, 80, 40, 200);
 
-	for (int i = 0; i < 7; i++) meterLabels[i]->setBounds(posXR + 50, thresholdMeter.getY() + i * thresholdMeter.getHeight()/7, 30, thresholdMeter.getHeight() / 7);
+	for (int i = 0; i < 14; i++) meterLabels[i]->setBounds(posXR + 50, thresholdMeter.getY() + i * thresholdMeter.getHeight()/14, 30, thresholdMeter.getHeight() / 14);
 	
 	thresholdFrame.setBounds(getLocalBounds().getX(), getLocalBounds().getY(), getLocalBounds().getWidth(), getLocalBounds().getHeight());
 }

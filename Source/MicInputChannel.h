@@ -35,6 +35,8 @@ public:
 	bool getMute() { return mute; }
 
 	void setSliderValue(float newValue);
+	Slider *getAttenuationSlider();
+
 	void simpleLinRamp(float &startVal, float &endVal, float step, Slider *slider);
 	void simpleLinRampMeter(float &startVal, float &endVal, float step, SimpleMeter &smplMtr1, Label &levelLabel);
 
@@ -54,6 +56,17 @@ public:
 	ToggleButton *getMuteButton();
 	ToggleButton *getSoloButton();
 
+	ToggleButton *getAutoButton();
+	ToggleButton *getManualButton();
+
+	bool isAutoButtonClicked();
+	bool isManualButtonClicked();
+	
+	void setNewSoloToggleState(bool newToggleState);
+	void setNewMuteToggleState(bool newToggleState);
+
+	float getAttenuationDb();
+	void setAttenuationDb(float newAttenuation);
 
 private:
 	//static int counter;
@@ -92,5 +105,10 @@ private:
 
 	Slider inputMicGainKnob;
 	bool muteCauseOfOutOfRange;
+
+	bool soloToggleState;
+	bool muteToggleState;
+
+	float attenuationDb;
 };
 

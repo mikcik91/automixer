@@ -94,6 +94,7 @@ private:
 	int NOM;
 	int tmpRMS;
 	float prevIterRms[8];
+	bool muteTab[8];
 
 	OwnedArray<float> currRmsValues;
 

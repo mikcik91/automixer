@@ -70,6 +70,7 @@ MicInputChannel::MicInputChannel()
 	startSliderValue = 0.0f;
 	endSliderValue = 0.0f;
 	attenuationSlider->setValue(startSliderValue);
+	//attenuationSlider->onValueChange = [this] { attenuationSlider->setValue(1.0 / attenuationSlider->getValue(), dontSendNotification); };
 
 	addAndMakeVisible(attenuationSlider);
 
@@ -116,13 +117,13 @@ MicInputChannel::MicInputChannel()
 	inputMicGainKnob.setAlwaysOnTop(true);
 
 	//soloButton.onClick = [this] { processor.cabinetSimParam->operator= (cabinetSimButton.getToggleState()); };
-	autoButton.setButtonText("AUTO");
+	autoButton.setButtonText("A");
 	autoButton.setToggleState(true, NotificationType::dontSendNotification);
 	addAndMakeVisible(autoButton);
 	autoButton.setAlwaysOnTop(true);
 
 	//soloButton.onClick = [this] { processor.cabinetSimParam->operator= (cabinetSimButton.getToggleState()); };
-	manualButton.setButtonText("MANUAL");
+	manualButton.setButtonText("M");
 	manualButton.setToggleState(false, NotificationType::dontSendNotification);
 	addAndMakeVisible(manualButton);
 	manualButton.setAlwaysOnTop(true);
@@ -164,6 +165,7 @@ void MicInputChannel::resized()
 	for (int i = 0; i < 14; i++) meterLabels[i]->setBounds(x + 38, smplMtr.getY() + i * smplMtr.getHeight() / 14, 30, smplMtr.getHeight() / 14);
 
 	attenuationSlider->setBounds(x + 70, y + 190, 30, 200);
+
 	//for (int i = 0; i < 7; i++) sliderLabels[i]->setBounds(x + 88, 192 + 28.57*i/*i*smplMtr.getMeterSize()/6*/, 25, ratio2);	
 	for (int i = 0; i < 7; i++)
 	{
@@ -177,6 +179,9 @@ void MicInputChannel::resized()
 	manualButton.setBounds(x + 73, y + 400, 40, 20);
 
 	channelFrame.setBounds(getLocalBounds());
+
+	soloToggleState = true;
+	muteToggleState = false;
 }
 
 void MicInputChannel::setCurrentRMS(float newRMS)
@@ -191,12 +196,19 @@ void MicInputChannel::setSliderValue(float newValue)
 	endSliderValue = newValue;
 }
 
+Slider *MicInputChannel::getAttenuationSlider()
+{
+	return attenuationSlider;
+}
+
 void MicInputChannel::timerCallback(int timerID)
 {
 	if (timerID == 0)
 	{
 		ind.setThreshold(currentRMS);
 		indMute.setMute(mute);
+		//soloButton.setToggleState(soloToggleState, dontSendNotification);
+		//muteButton.setToggleState(muteToggleState, dontSendNotification);
 	}
 	else if (timerID == 1)
 	{
@@ -204,7 +216,11 @@ void MicInputChannel::timerCallback(int timerID)
 	}
 	else if (timerID == 2)
 	{
-		simpleLinRamp(startSliderValue, endSliderValue, 0.1f, attenuationSlider);
+		bool manualButtonChecked = manualButton.getToggleState();
+		if (!manualButtonChecked)
+		{
+			simpleLinRamp(startSliderValue, endSliderValue, 0.1f, attenuationSlider);
+		}
 	}
 }
 
@@ -265,7 +281,7 @@ bool MicInputChannel::isMuteButtonClicked()
 
 bool MicInputChannel::isSoloButtonClicked()
 {
-	return soloButton.getState();
+	return soloButton.getToggleState();
 }
 
 ToggleButton *MicInputChannel::getMuteButton()
@@ -276,6 +292,46 @@ ToggleButton *MicInputChannel::getMuteButton()
 ToggleButton *MicInputChannel::getSoloButton()
 {
 	return &soloButton;
+}
+
+ToggleButton *MicInputChannel::getAutoButton()
+{
+	return &autoButton;
+}
+
+ToggleButton *MicInputChannel::getManualButton()
+{
+	return &manualButton;
+}
+
+bool MicInputChannel::isAutoButtonClicked()
+{
+	return autoButton.getToggleState();
+}
+
+bool MicInputChannel::isManualButtonClicked()
+{
+	return manualButton.getToggleState();
+}
+
+void MicInputChannel::setNewSoloToggleState(bool newToggleState)
+{
+	soloToggleState = newToggleState;
+}
+
+void MicInputChannel::setNewMuteToggleState(bool newToggleState)
+{
+	muteToggleState = newToggleState;
+}
+
+void MicInputChannel::setAttenuationDb(float newAttenuation)
+{
+	attenuationDb = newAttenuation;
+}
+
+float MicInputChannel::getAttenuationDb()
+{
+	return attenuationDb;
 }
 
 void MicInputChannel::simpleLinRamp(float &startVal, float &endVal, float step, Slider *slider)

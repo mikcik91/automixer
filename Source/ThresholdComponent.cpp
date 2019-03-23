@@ -83,7 +83,7 @@ ThresholdComponent::ThresholdComponent()
 	//maxNOMLabel.setColour(Label::outlineColourId, labelColour);
 
 	addAndMakeVisible(currentMaxNomText);
-	currentMaxNomText.setText("0", dontSendNotification);
+	currentMaxNomText.setText("8", dontSendNotification);
 	//currentMaxNomText.setJustificationType(Justification::centred);
 	currentMaxNomText.setFont(font);
 	currentMaxNomText.setColour(Label::textColourId, labelColour);

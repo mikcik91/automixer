@@ -39,7 +39,12 @@ AutomixerPluginAudioProcessor::AutomixerPluginAudioProcessor() :
 
 	tmpRMS = 200;
 	float prevIterRms[8];
-	for (int i = 0; i < 8; i++) prevIterRms[i] = 0;
+	bool muteTab[8];
+	for (int i = 0; i < 8; i++)
+	{
+		prevIterRms[i] = 0;
+		muteTab[i] = 0;
+	}
 }
 
 AutomixerPluginAudioProcessor::~AutomixerPluginAudioProcessor()
@@ -151,6 +156,7 @@ void AutomixerPluginAudioProcessor::processBlock(AudioBuffer<float>& buffer, Mid
 	NOM = 0;//inputMicChannelsNumber;
 	float tempValueDbMic = 0.f;
 	int minRMSIndex = 100;
+	static int tmpSoloNr;
 
 	if (editor != nullptr)
 	{
@@ -161,37 +167,88 @@ void AutomixerPluginAudioProcessor::processBlock(AudioBuffer<float>& buffer, Mid
 		//max NOM = 1
 		float currentThreshold = editor->getThresholdComponent().getThresholdSlider().getValue();
 		//-----------------------------------
+		//-----------------------------------
 		for (auto channelIn = 0; channelIn < inputMicChannelsNumber; ++channelIn)
 		{
 			float inputGainDb = editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->getInputGainKnob().getValue();
 			float inputGain = Decibels::decibelsToGain(inputGainDb);
 			//****************************************
-			bool muteButtonClicked = editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->isMuteButtonClicked();
-			bool soloButtonClicked = editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->isSoloButtonClicked();
-
-			if (soloButtonClicked)
+			
+			bool soloChannel = editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->isSoloButtonClicked();
+			if (soloChannel)
 			{
-				for (int i = 0; i < 7; i++)
+				for (int i = 0; i < 8; i++)
 				{
-					bool otherSoloButtonClicked = editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(i)->isSoloButtonClicked();
-					if (otherSoloButtonClicked)
+					if (!editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(i)->isSoloButtonClicked())
+					{ 
+						editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(i)->/*setNewMuteToggleState(true);*/getMuteButton()->setToggleState(true, dontSendNotification);
+					}
+					else
 					{
-						if (i != channelIn)
-						{
-							editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(i)->getMuteButton()->setToggleState(true, dontSendNotification);
-						}
+						editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(i)->/*setNewMuteToggleState(false); */getMuteButton()->setToggleState(false, dontSendNotification);
 					}
 				}
 			}
+			
+			//bool muteChannel = editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->isMuteButtonClicked();
+			int soloNr;
+			//if (channelIn == 7)
+			//{
+				soloNr = 0;
+				for (int i = 0; i < 8; i++)
+				{
+					if (editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(i)->isSoloButtonClicked())
+					{
+						soloNr++;
+					}
+				}
+			//}
 
-			if (muteButtonClicked)
+			bool test = (tmpSoloNr == 1 && soloNr == 0);
+
+			if (test)
 			{
-				editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->getSoloButton()->setToggleState(false, dontSendNotification);
+				//if (channelIn == 7)
+				//{
+					bool flag = false;
+					for (int i = 0; i < 8; i++)
+					{
+						if (editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(i)->isSoloButtonClicked())
+						{
+							flag = true;
+							break;
+						}
+					}
+
+					if (!flag)
+					{
+						for (int j = 0; j < 8; j++)
+						{
+							editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(j)->/*setNewMuteToggleState(false); */getMuteButton()->setToggleState(false, dontSendNotification);
+						}
+					}
+				//}
 			}
 
-			if (!muteButtonClicked)
+			tmpSoloNr = soloNr;
+			
+			if (!editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->isMuteButtonClicked())
 			{
 				inBuffer.copyFrom(channelIn, 0, buffer.getReadPointer(channelIn), buffer.getNumSamples(), inputGain);
+			}
+			else
+			{
+				editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->setMute(true);
+				editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->setSliderValue(0.0f);
+			}
+
+			if (editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->isManualButtonClicked())
+			{
+				editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->getAutoButton()->setToggleState(false, dontSendNotification);
+			}
+			if (editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->isAutoButtonClicked())
+			{
+				editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->getManualButton()->setToggleState(false, dontSendNotification);
 			}
 
 			// example input [0, -66, -14, -5, 2, -100, -9, -100]
@@ -256,22 +313,13 @@ void AutomixerPluginAudioProcessor::processBlock(AudioBuffer<float>& buffer, Mid
 			}
 			//--------------------------------------
 			rmsValueDbMic = Decibels::gainToDecibels(inBuffer.getRMSLevel(channelIn, 0, buffer.getNumSamples()));
-			editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->setCurrentRMS(rmsValueDbMic);
+			//editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->setCurrentRMS(rmsValueDbMic);
 			//--------------------------------------
 
 			bool channelMutePost = editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->getMute();
 			//NOM = 0
 			//NOM = 2
 			//NOM = 1
-
-			/*
-			if (!channelMutePost)
-			{
-				trueNOM++;
-			}
-
-			NOM = trueNOM;
-			*/
 
 			//******************************************
 			bool thresholdPreMute = editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->getMute();
@@ -285,9 +333,27 @@ void AutomixerPluginAudioProcessor::processBlock(AudioBuffer<float>& buffer, Mid
 			}
 		}
 
-		float outputDb = -10 * log10(NOM);
+		//***********************************************
 
-		float outputGainEnd = Decibels::decibelsToGain(outputDb);
+		float tempAtt = (-10 * log10(NOM));
+
+		for (int k = 0; k < 8; k++)
+		{
+			if (editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(k)->isManualButtonClicked())
+			{
+				//float sliderManValue = editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(k)->getAttenuationSlider()->getValue();
+				//editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(k)->setAttenuationDb(sliderManValue);
+			}
+			else
+			{
+				editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(k)->setAttenuationDb(tempAtt);
+			}
+		}
+
+		//***********************************************
+		float outputDb; // = editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(k)->getAttenuationDb(); // = -10 * log10(NOM);
+
+		//float outputGainEnd = Decibels::decibelsToGain(outputDb);
 
 		for (auto channelOut = 0; channelOut < outputMicChannelsNumber; ++channelOut)
 		{
@@ -295,16 +361,28 @@ void AutomixerPluginAudioProcessor::processBlock(AudioBuffer<float>& buffer, Mid
 			{
 				bool test = editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->getActiveStatus();
 				bool test2 = editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->getMute();
-				if (test && !test2)
+
+				if (!editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->isManualButtonClicked())
 				{
-					editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->setSliderValue(outputDb);
+					outputDb = editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->getAttenuationDb();
+
+					if (test && !test2)
+					{
+						editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->setSliderValue(outputDb);
+					}
+					else
+					{
+						editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->setSliderValue(0.0f);
+					}
 				}
 				else
 				{
-					editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->setSliderValue(0.0f);
+					outputDb = editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->getAttenuationSlider()->getValue();
+					editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->setAttenuationDb(outputDb);
 				}
 
 				bool channelMute = editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->getMute();
+				float outputGainEnd = Decibels::decibelsToGain(outputDb);
 
 				if (!channelMute)
 				{
@@ -321,6 +399,10 @@ void AutomixerPluginAudioProcessor::processBlock(AudioBuffer<float>& buffer, Mid
 					editor->getOutputEditorChannel()->setCurrentRMS1(rmsValueDbOut);
 					editor->getOutputEditorChannel()->setCurrentRMS2(rmsValueDbOut);
 				}
+				//--------------------------------------
+				rmsValueDbMic = Decibels::gainToDecibels(inBuffer.getRMSLevel(channelIn, 0, buffer.getNumSamples()));
+				editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->setCurrentRMS(rmsValueDbMic);
+				//--------------------------------------
 			}
 			outBuffer.clear();
 		}

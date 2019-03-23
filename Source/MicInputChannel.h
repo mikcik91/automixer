@@ -49,6 +49,12 @@ public:
 	bool isMutedCauseOutOfRange();
 	float getRMS();
 
+	bool isMuteButtonClicked();
+	bool isSoloButtonClicked();
+	ToggleButton *getMuteButton();
+	ToggleButton *getSoloButton();
+
+
 private:
 	//static int counter;
 	Label micNr;

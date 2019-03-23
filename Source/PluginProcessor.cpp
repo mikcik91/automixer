@@ -36,6 +36,10 @@ AutomixerPluginAudioProcessor::AutomixerPluginAudioProcessor() :
 
 	inBuffer.setSize(inputMicChannelsNumber, bufferSize);
 	outBuffer.setSize(outputMicChannelsNumber, bufferSize);
+
+	tmpRMS = 200;
+	float prevIterRms[8];
+	for (int i = 0; i < 8; i++) prevIterRms[i] = 0;
 }
 
 AutomixerPluginAudioProcessor::~AutomixerPluginAudioProcessor()
@@ -144,93 +148,130 @@ bool AutomixerPluginAudioProcessor::isBusesLayoutSupported(const BusesLayout& la
 void AutomixerPluginAudioProcessor::processBlock(AudioBuffer<float>& buffer, MidiBuffer& midiMessages)
 {
 	auto *editor = dynamic_cast<AutomixerPluginAudioProcessorEditor*>(getActiveEditor());
-	NOM = inputMicChannelsNumber;
-	int trueNOM = 0;
-	int counter = 0;
+	NOM = 0;//inputMicChannelsNumber;
 	float tempValueDbMic = 0.f;
-	float rmsArr[8];
 	int minRMSIndex = 100;
-	float currRMS = 0;
-	float prevRMS = 0;
-	float min;
 
 	if (editor != nullptr)
 	{
 		String maxNOM_text = (editor->getThresholdComponent().getCurrentMaxNOMText().getText());
 		int maxNOM = maxNOM_text.getIntValue();
-
+		//max NOM = 0
+		//max NOM = 2
+		//max NOM = 1
 		float currentThreshold = editor->getThresholdComponent().getThresholdSlider().getValue();
-
+		//-----------------------------------
 		for (auto channelIn = 0; channelIn < inputMicChannelsNumber; ++channelIn)
 		{
-			//****************************************
 			float inputGainDb = editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->getInputGainKnob().getValue();
 			float inputGain = Decibels::decibelsToGain(inputGainDb);
 			//****************************************
-			inBuffer.copyFrom(channelIn, 0, buffer.getReadPointer(channelIn), buffer.getNumSamples(), inputGain); // only gain param added, in the future change for applyGainRamp
-			//*************************************** 
+			bool muteButtonClicked = editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->isMuteButtonClicked();
+			bool soloButtonClicked = editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->isSoloButtonClicked();
 
-			tempValueDbMic = Decibels::gainToDecibels(inBuffer.getRMSLevel(channelIn, 0, buffer.getNumSamples()));
-
-				if (tempValueDbMic < currentThreshold)
+			if (soloButtonClicked)
+			{
+				for (int i = 0; i < 7; i++)
 				{
-					inBuffer.applyGain(channelIn, 0, buffer.getNumSamples(), 0.f);
-					editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->setMute(true);
-					NOM--;
+					bool otherSoloButtonClicked = editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(i)->isSoloButtonClicked();
+					if (otherSoloButtonClicked)
+					{
+						if (i != channelIn)
+						{
+							editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(i)->getMuteButton()->setToggleState(true, dontSendNotification);
+						}
+					}
 				}
-				else
-				{
-					editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->setMute(false);
-				}
+			}
 
+			if (muteButtonClicked)
+			{
+				editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->getSoloButton()->setToggleState(false, dontSendNotification);
+			}
+
+			if (!muteButtonClicked)
+			{
+				inBuffer.copyFrom(channelIn, 0, buffer.getReadPointer(channelIn), buffer.getNumSamples(), inputGain);
+			}
+
+			// example input [0, -66, -14, -5, 2, -100, -9, -100]
 			rmsValueDbMic = Decibels::gainToDecibels(inBuffer.getRMSLevel(channelIn, 0, buffer.getNumSamples()));
 
 			if (rmsValueDbMic < -90.f)
 			{
 				editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->setActive(false);
+				prevIterRms[channelIn] = abs(rmsValueDbMic) + channelIn;
 			}
 			else
 			{
 				editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->setActive(true);
+				prevIterRms[channelIn] = rmsValueDbMic;
+				NOM++;
 			}
+		}
+		//expected values
+		// [0, -66, -14, -5, 2, 105, -9, 107]
+		// NOM = 6;
+		// [0, -66, -14, -5, 2, 105, -9, 107]
+		// NOM = 6;
+		// [0, -66, -14, -5, 2, 105, -9, 107]
+		// NOM = 6;
+		int nrOfMics = NOM - maxNOM; //6
+									 //4
+									 //5
+		for (auto channelIn = 0; channelIn < nrOfMics; ++channelIn)
+		{
+			minRMSIndex = indexOfMinElOfArray(prevIterRms, 8);
+			inBuffer.applyGain(minRMSIndex, 0, buffer.getNumSamples(), 0.f);
+			editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(minRMSIndex)->setMute(true);
+			editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(minRMSIndex)->setSliderValue(0.0f);
+			prevIterRms[minRMSIndex] = 100 + minRMSIndex;
+			NOM--;
+		}
+		//expected values
+		// [100, 101, 102, 103, 104, 105, 106, 107]
+		// NOM = 0;
+		// [0, 102, 103, 104, 2, 105, 106, 107]
+		// NOM = 2;		
+		// [100, 102, 103, 104, 2, 105, 106, 107]
+		// NOM = 1;	
 
-			bool channelMutePre = editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->getMute();
-			//--------------------------------
-			currRMS = editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->getRMS();
+		for (auto channelIn = 0; channelIn < inputMicChannelsNumber; ++channelIn)
+		{
+			//*************************************************************
+			tempValueDbMic = Decibels::gainToDecibels(inBuffer.getRMSLevel(channelIn, 0, buffer.getNumSamples()));
+			// tempValueDbMic = -100 -100 -100 -100 -100 -100 -100 -100
+			// tempValueDbMic = 0 -100 -100 -100 2 -100 -100 -100
 
-			rmsArr[channelIn] = currRMS;
-
-			if (channelMutePre)
-			{
-				rmsArr[channelIn] = 1000.f;
-			}
-			//--------------------------------
-			if (!channelMutePre)
-			{
-				counter++;
-			}
-
-			if (counter > maxNOM)
+			if (tempValueDbMic < currentThreshold) // currentThreshold = -30.f
 			{
 				inBuffer.applyGain(channelIn, 0, buffer.getNumSamples(), 0.f);
 				editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->setMute(true);
 				editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->setSliderValue(0.0f);
-				//editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(minRMSIndex)->setMutedCauseOutOfRange(true);
+				if (tempValueDbMic != -100)	NOM--;
 			}
-
-			//-----------------------------------
+			else
+			{
+				editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->setMute(false);
+			}
+			//--------------------------------------
 			rmsValueDbMic = Decibels::gainToDecibels(inBuffer.getRMSLevel(channelIn, 0, buffer.getNumSamples()));
 			editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->setCurrentRMS(rmsValueDbMic);
 			//--------------------------------------
 
 			bool channelMutePost = editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->getMute();
+			//NOM = 0
+			//NOM = 2
+			//NOM = 1
 
+			/*
 			if (!channelMutePost)
 			{
 				trueNOM++;
 			}
 
 			NOM = trueNOM;
+			*/
 
 			//******************************************
 			bool thresholdPreMute = editor->getMicInChannelsComp().getMicEditorChannel()->getUnchecked(channelIn)->getMute();
@@ -242,10 +283,9 @@ void AutomixerPluginAudioProcessor::processBlock(AudioBuffer<float>& buffer, Mid
 					editor->getThresholdComponent().setCurrentThreshold(currentThreshold);
 				}
 			}
-			//-------------------------------------------------
 		}
 
-		float outputDb = -10 * log10(trueNOM);
+		float outputDb = -10 * log10(NOM);
 
 		float outputGainEnd = Decibels::decibelsToGain(outputDb);
 

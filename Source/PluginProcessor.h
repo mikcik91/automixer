@@ -66,10 +66,13 @@ public:
 		int minIndex = 0;
 		for (int index = 0; index < newSize; index++)
 		{
-			if (rmsArr[index] < min)
+			if (rmsArr[index] != -100.f)
 			{
-				min = rmsArr[index];
-				minIndex = index;
+				if (rmsArr[index] < min)
+				{
+					min = rmsArr[index];
+					minIndex = index;
+				}
 			}
 		}
 		return minIndex;
@@ -89,6 +92,8 @@ private:
 	float rmsValueDbMic;
 	float rmsValueDbOut;
 	int NOM;
+	int tmpRMS;
+	float prevIterRms[8];
 
 	OwnedArray<float> currRmsValues;
 

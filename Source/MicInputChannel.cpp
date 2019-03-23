@@ -96,13 +96,13 @@ MicInputChannel::MicInputChannel()
 
 	//soloButton.onClick = [this] { processor.cabinetSimParam->operator= (cabinetSimButton.getToggleState()); };
 	soloButton.setButtonText("S");
-	soloButton.setToggleState(true, NotificationType::dontSendNotification);
+	soloButton.setToggleState(false, NotificationType::dontSendNotification);
 	addAndMakeVisible(soloButton);
 	soloButton.setAlwaysOnTop(true);
 
 	//soloButton.onClick = [this] { processor.cabinetSimParam->operator= (cabinetSimButton.getToggleState()); };
 	muteButton.setButtonText("M");
-	muteButton.setToggleState(true, NotificationType::dontSendNotification);
+	muteButton.setToggleState(false, NotificationType::dontSendNotification);
 	addAndMakeVisible(muteButton);
 	muteButton.setAlwaysOnTop(true);
 
@@ -256,6 +256,26 @@ void MicInputChannel::setMicNameText(String text)
 	//micName.setJustificationType(Justification::centred);
 	micName.setText("Microphone " + text, dontSendNotification);
 	micName.setColour(Label::textColourId, labelColour);
+}
+
+bool MicInputChannel::isMuteButtonClicked()
+{
+	return muteButton.getToggleState();
+}
+
+bool MicInputChannel::isSoloButtonClicked()
+{
+	return soloButton.getState();
+}
+
+ToggleButton *MicInputChannel::getMuteButton()
+{
+	return &muteButton;
+}
+
+ToggleButton *MicInputChannel::getSoloButton()
+{
+	return &soloButton;
 }
 
 void MicInputChannel::simpleLinRamp(float &startVal, float &endVal, float step, Slider *slider)

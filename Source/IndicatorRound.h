@@ -12,12 +12,14 @@
 
 #include "../JuceLibraryCode/JuceHeader.h"
 
-class IndicatorRound : public Component
+class IndicatorRound : public Component,
+						public Timer
 {
 public:
 	IndicatorRound()
     {
-		mute = false;
+		mute = true;
+		startTimerHz(30);
     }
     ~IndicatorRound(){}
 
@@ -39,7 +41,21 @@ public:
 	void setMute(bool newMute)
 	{
 		mute = newMute;
+	}
+
+	void repaintWithNewMute()
+	{
 		repaint();
+	}
+
+	void timerCallback()
+	{
+		repaintWithNewMute();
+	}
+
+	void mouseDown(const MouseEvent& m)
+	{
+		getParentComponent()->mouseDown(m);
 	}
 
 private:

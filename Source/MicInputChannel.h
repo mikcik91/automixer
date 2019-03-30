@@ -68,6 +68,8 @@ public:
 	float getAttenuationDb();
 	void setAttenuationDb(float newAttenuation);
 
+	void mouseDown(const MouseEvent&) override;
+
 private:
 	//static int counter;
 	Label micNr;

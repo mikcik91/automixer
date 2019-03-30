@@ -15,10 +15,10 @@
 AutomixerPluginAudioProcessorEditor::AutomixerPluginAudioProcessorEditor (AutomixerPluginAudioProcessor& p)
     : AudioProcessorEditor (&p), 
 	processor (p),
-	micInChannelComp(p.getNumInputChannels())
-{
-	setResizable(true, true);
-	setSize(1280, 800);
+	//micInChannelComp(p.getNumInputChannels()),
+	micGroupsComp(p.getNumInputChannels()/8)
+{	
+	groupsNr = p.getNumInputChannels() / 8;
 
 	addAndMakeVisible(mainFrame);
 	addAndMakeVisible(outputChannel);
@@ -27,8 +27,17 @@ AutomixerPluginAudioProcessorEditor::AutomixerPluginAudioProcessorEditor (Automi
 	addAndMakeVisible(compressor);
 	addAndMakeVisible(micGroupsComp);
 
-	addAndMakeVisible(micInChannelComp);
+	for (int i = 0; i < groupsNr; i++)
+	{
+		micInChannelComp = new MicInChannelsComp(groupsNr);
+		micInChannelComponents.add(micInChannelComp);
+		addChildComponent(micInChannelComponents[i]);
+		//addAndMakeVisible(micInChannelComponents[i]);
+	}
 
+	addChildComponent(emptyComp);
+	setResizable(true, true);
+	setSize(1280, 800);
 	startTimer(80);
 }
 
@@ -47,13 +56,18 @@ void AutomixerPluginAudioProcessorEditor::resized()
 {
 	mainFrame.setBounds(getLocalBounds());
 
-	micInChannelComp.setBounds(getX()+15, getY()+320, getWidth()-205, getHeight()-340);
+	emptyComp.setBounds(getX() + 15, getY() + 320, getWidth() - 205, getHeight() - 340);
+	for (int i = 0; i < groupsNr; i++)
+	{
+		micInChannelComponents[i]->setBounds(getX() + 15, getY() + 320, getWidth() - 205, getHeight() - 340);
+	}
 
-	int test = (micInChannelComp.getBounds().getBottomRight().getY()) - (micInChannelComp.getY() + 130);
+	int test = (micInChannelComponents[0]->getBounds().getBottomRight().getY()) - (micInChannelComponents[0]->getY() + 130);
+
 	outputChannel.setBounds(
-		micInChannelComp.getRight(),
-		micInChannelComp.getY()+130,
-		(getWidth()-15)- micInChannelComp.getRight(),
+		micInChannelComponents[0]->getRight(),
+		micInChannelComponents[0]->getY()+130,
+		(getWidth()-15)- micInChannelComponents[0]->getRight(),
 		test/*340*/);
 	int tmp = 0;
 	compressor.setBounds(
@@ -65,15 +79,45 @@ void AutomixerPluginAudioProcessorEditor::resized()
 		getWidth() - 385 + tmp,
 		getY() + 25, 
 		385 - outputChannel.getWidth()-15,
-		getHeight() - micInChannelComp.getHeight() - 45 - tmp);
+		getHeight() - micInChannelComponents[0]->getHeight() - 45 - tmp);
 	micGroupsComp.setBounds(
-		micInChannelComp.getX(),
+		micInChannelComp->getX(),
 		getY() + 25,
 		getWidth() - thresholdComponent.getWidth() - compressor.getWidth()-30,
 		thresholdComponent.getHeight());
+
 }
 
 void AutomixerPluginAudioProcessorEditor::timerCallback()
 {
 	thresholdComponent.setCurrentNOMLabel(processor.getNOM());
+	//***********************************
+	showMicInChannelsComp(micGroupsComp.getActiveGroup());
+	//***********************************
+}
+
+void AutomixerPluginAudioProcessorEditor::mouseDown(const MouseEvent&)
+{
+
+}
+
+void AutomixerPluginAudioProcessorEditor::showMicInChannelsComp(int newActiveGroupNr)
+{
+	static int lastActiveGroup = 0;
+	if (newActiveGroupNr == -1)
+	{
+		micInChannelComponents[lastActiveGroup]->setVisible(false);
+		emptyComp.setVisible(true);
+	}
+	else
+	{
+		if (newActiveGroupNr != lastActiveGroup)
+		{
+			micInChannelComponents[lastActiveGroup]->setVisible(false);
+			lastActiveGroup = newActiveGroupNr;
+		}
+		micInChannelComponents[newActiveGroupNr]->setLabelText(String(newActiveGroupNr));
+		micInChannelComponents[newActiveGroupNr]->setVisible(true);
+		emptyComp.setVisible(false);
+	}
 }

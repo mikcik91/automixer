@@ -14,7 +14,7 @@
 //==============================================================================
 MicInChannelsComp::MicInChannelsComp(int newMicNr)
 {
-	micNr = newMicNr;
+	micNr = 8;// newMicNr;
 	for (int i = 0; i < micNr; i++)
 	{
 		micChannelElement = new MicInputChannel;
@@ -23,6 +23,8 @@ MicInChannelsComp::MicInChannelsComp(int newMicNr)
 		micEditorArray[i]->setMicLabelText(String(i+1));
 		micEditorArray[i]->setMicNameText(String(i + 1));
 	}
+
+	addAndMakeVisible(micInChannelsCompLabelText);
 }
 
 MicInChannelsComp::~MicInChannelsComp()
@@ -42,9 +44,22 @@ void MicInChannelsComp::resized()
 	{
 		micEditorArray[i]->setBounds(10 + i*132, 10, 130, getLocalBounds().getHeight()-20);
 	}
+	micInChannelsCompLabelText.setBounds(0, 0, 20, 20);
 }
 
 void MicInChannelsComp::setMicNr(int newMicNr)
 {
 	micNr = newMicNr;
+}
+
+void MicInChannelsComp::mouseDown(const MouseEvent&)
+{
+	int yyy;
+	//changeColour(juce::Colours::yellow);
+}
+
+void MicInChannelsComp::setLabelText(String newText)
+{
+	micInChannelsCompLabelText.setJustificationType(Justification::centred);
+	micInChannelsCompLabelText.setText(newText, dontSendNotification);
 }

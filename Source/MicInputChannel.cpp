@@ -334,6 +334,12 @@ float MicInputChannel::getAttenuationDb()
 	return attenuationDb;
 }
 
+void MicInputChannel::mouseDown(const MouseEvent&)
+{
+	int yyy;
+	//changeColour(juce::Colours::yellow);
+}
+
 void MicInputChannel::simpleLinRamp(float &startVal, float &endVal, float step, Slider *slider)
 {
 	if (endVal == startVal)

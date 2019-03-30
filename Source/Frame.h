@@ -18,6 +18,7 @@ public:
 	Frame()
 	{
 		offset = 0;
+		cornerSize = 10;
 	}
 	~Frame(){}
 
@@ -32,13 +33,28 @@ public:
 
 		float lineThickness = 0.2f;
 		g.setColour(Colours::lightgrey);
+		
+		g.drawRoundedRectangle(rec, cornerSize, lineThickness);
+	}
 
-		g.drawRoundedRectangle(rec, 10, lineThickness);
+	void mouseDown(const MouseEvent& m) override
+	{
+		getParentComponent()->mouseDown(m);
 	}
 
 	void setOffset(int newOffset)
 	{
 		offset = newOffset;
+	}
+
+	Rectangle<float> getRoundedRectangleFrame()
+	{
+		return rec;
+	}
+
+	float getRoundedRectangleCornerSize()
+	{
+		return cornerSize;
 	}
 	/*
 	void resized() override
@@ -51,4 +67,5 @@ private:
 	Rectangle<float> rec;
 	int x, y, w, h;
 	int offset;
+	float cornerSize;
 };

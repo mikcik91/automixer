@@ -17,9 +17,10 @@
 #include "CompressorComponent.h"
 #include "MicGroupsComponent.h"
 #include "MicInChannelsComp.h"
+#include "EmptyComponent.h"
 
 class AutomixerPluginAudioProcessorEditor  : public AudioProcessorEditor,
-                                             public Timer
+                                             public Timer//, public ChangeListener
 {
 public:
     AutomixerPluginAudioProcessorEditor (AutomixerPluginAudioProcessor&);
@@ -30,9 +31,9 @@ public:
     
 	void timerCallback() override;
 	
-	MicInChannelsComp &getMicInChannelsComp()
+	OwnedArray<MicInChannelsComp> *getMicInChannelsCompArray()
 	{
-		return micInChannelComp;
+		return &micInChannelComponents;
 	}
 
 	ThresholdComponent &getThresholdComponent()
@@ -45,10 +46,20 @@ public:
 		return &outputChannel;
 	}
 
+	MicGroupsComponent *getMicGroupsComponent()
+	{
+		return &micGroupsComp;
+	}
+
+	void showMicInChannelsComp(int newActiveGroupNr);
+	void mouseDown(const MouseEvent&);
+
 private:
 
     AutomixerPluginAudioProcessor& processor;
-	MicInChannelsComp micInChannelComp;
+	MicInChannelsComp *micInChannelComp;
+	OwnedArray<MicInChannelsComp> micInChannelComponents;
+
 	ThresholdComponent thresholdComponent;
 	Frame secondFrame;
 	Frame micGroupsFrame;
@@ -57,6 +68,9 @@ private:
 	OutputStereoChannel outputChannel;
 	CompressorComponent compressor;
 	MicGroupsComponent micGroupsComp;
+
+	EmptyComponent emptyComp;
+	int groupsNr;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (AutomixerPluginAudioProcessorEditor)
 };

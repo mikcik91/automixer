@@ -13,6 +13,7 @@
 #include "../JuceLibraryCode/JuceHeader.h"
 #include "MicInputChannel.h"
 #include "OutputStereoChannel.h"
+#include "SmallMeter.h"
 
 //==============================================================================
 /**
@@ -82,19 +83,14 @@ private:
     //==============================================================================
 	AudioIODevice * device;
 	AudioDeviceManager deviceManager;
-	BigInteger activeInputChannels;
-	BigInteger activeOutputChannels;
-	int maxInputChannels;
-	int maxOutputChannels;
 
 	float outputGain;
 	float highestRMS;
 	float rmsValueDbMic;
 	float rmsValueDbOut;
 	int NOM;
-	int tmpRMS;
-	float prevIterRms[8];
-	bool muteTab[8];
+	float prevIterRms[24];
+	//bool muteTab[8];
 
 	OwnedArray<float> currRmsValues;
 
@@ -111,7 +107,7 @@ private:
 		BusesProperties buses;
 		buses.addBus(false, "Output", AudioChannelSet::stereo());
 
-		for (int i = 0; i < 10; ++i)
+		for (int i = 0; i < 24; ++i)
 			buses.addBus(true, "Input #" + String(i + 1), AudioChannelSet::mono());
 
 		return buses;
@@ -119,8 +115,8 @@ private:
 	
 	bool isBusesLayoutSupported(const BusesLayout& layouts) const override
 	{
-		return (layouts.getMainInputChannels() == 8 &&
-			layouts.getMainOutputChannels() == 2);
+		return (layouts.getMainInputChannels() == 24 && layouts.getMainOutputChannels() == 2);
 	}
+	
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (AutomixerPluginAudioProcessor)
 };

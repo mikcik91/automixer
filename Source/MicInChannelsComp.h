@@ -32,12 +32,15 @@ public:
 
 	void setMicNr(int newMicNr);
 
+	void mouseDown(const MouseEvent&) override;
+	void setLabelText(String newText);
+
 private:
 
 	int micNr;
-
 	OwnedArray<MicInputChannel> micEditorArray;
 	MicInputChannel *micChannelElement;
+	Label micInChannelsCompLabelText;
 
     //JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MicInChannelsComp)
 };

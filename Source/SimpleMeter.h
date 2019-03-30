@@ -13,7 +13,6 @@
 #include "../JuceLibraryCode/JuceHeader.h"
 
 class SimpleMeter : public Component
-	//public Timer
 {
 public:
     SimpleMeter()
@@ -151,11 +150,6 @@ public:
 
     }
 
-	//void timerCallback() override
-	//{
-	//	repaint();
-	//};
-
 	float getMeterSize()
 	{
 		return meterSize;
@@ -200,4 +194,5 @@ private:
 	float ratio;
 	float block;
 	String meterType;
+
 };

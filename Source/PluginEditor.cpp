@@ -62,11 +62,11 @@ void AutomixerPluginAudioProcessorEditor::resized()
 		micInChannelComponents[i]->setBounds(getX() + 15, getY() + 320, getWidth() - 205, getHeight() - 340);
 	}
 
-	int test = (micInChannelComponents[0]->getBounds().getBottomRight().getY()) - (micInChannelComponents[0]->getY() + 130);
+	int test = 360; // (micInChannelComponents[0]->getBounds().getBottomRight().getY()) - (micInChannelComponents[0]->getY() + 130 /*130*/);
 
 	outputChannel.setBounds(
 		micInChannelComponents[0]->getRight(),
-		micInChannelComponents[0]->getY()+130,
+		micInChannelComponents[0]->getY()+100/*130*/,
 		(getWidth()-15)- micInChannelComponents[0]->getRight(),
 		test/*340*/);
 	int tmp = 0;
@@ -85,7 +85,6 @@ void AutomixerPluginAudioProcessorEditor::resized()
 		getY() + 25,
 		getWidth() - thresholdComponent.getWidth() - compressor.getWidth()-30,
 		thresholdComponent.getHeight());
-
 }
 
 void AutomixerPluginAudioProcessorEditor::timerCallback()

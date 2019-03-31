@@ -33,17 +33,17 @@ AutomixerPluginAudioProcessor::AutomixerPluginAudioProcessor()
 	inBuffer.setSize(inputMicChannelsNumber, bufferSize);
 	outBuffer.setSize(outputMicChannelsNumber, bufferSize);
 
-	//float prevIterRms[8];
-	//bool muteTab[8];
+	prevIterRms = new float[inputMicChannelsNumber];
+
 	for (int i = 0; i < inputMicChannelsNumber; i++)
 	{
 		prevIterRms[i] = 0;
-		//muteTab[i] = 0;
 	}
 }
 
 AutomixerPluginAudioProcessor::~AutomixerPluginAudioProcessor()
 {
+	delete prevIterRms;
 }
 
 //==============================================================================
@@ -156,7 +156,7 @@ void AutomixerPluginAudioProcessor::processBlock(AudioBuffer<float>& buffer, Mid
 	int micChannel = 0;
 	int groupNr2 = 0;
 	int micChannel2 = 0;
-
+	inputMicChannelsNumber;
 	if (editor != nullptr)
 	{
 		String maxNOM_text = (editor->getThresholdComponent().getCurrentMaxNOMText().getText());
@@ -264,12 +264,12 @@ void AutomixerPluginAudioProcessor::processBlock(AudioBuffer<float>& buffer, Mid
 			if (rmsValueDbMic < -90.f)
 			{
 				editor->getMicInChannelsCompArray()->getUnchecked(groupNr)->getMicEditorChannel()->getUnchecked(micChannel)->setActive(false);
-				prevIterRms[micChannel] = abs(rmsValueDbMic) + micChannel;
+				prevIterRms[channelIn] = abs(rmsValueDbMic) + channelIn;
 			}
 			else
 			{
 				editor->getMicInChannelsCompArray()->getUnchecked(groupNr)->getMicEditorChannel()->getUnchecked(micChannel)->setActive(true);
-				prevIterRms[micChannel] = rmsValueDbMic;
+				prevIterRms[channelIn] = rmsValueDbMic;
 				NOM++;
 			}
 		}
@@ -340,6 +340,9 @@ void AutomixerPluginAudioProcessor::processBlock(AudioBuffer<float>& buffer, Mid
 			float rmsValueDbMic33 = Decibels::gainToDecibels(inBuffer.getRMSLevel(0, 0, buffer.getNumSamples()));
 		}
 
+		//---------------------------
+		float rmsValueDbMic66 = Decibels::gainToDecibels(inBuffer.getRMSLevel(21, 0, buffer.getNumSamples()));
+		//------------------------------------------------
 		float tempAtt = (-10 * log10(NOM));
 
 		for (int k = 0; k < inputMicChannelsNumber; k++)

@@ -48,8 +48,8 @@ private:
 	float currentRMS2;
 	SimpleMeter smplOutputMtr1;
 	SimpleMeter smplOutputMtr2;
-	Indicator ind1;
-	Indicator ind2;
+	//Indicator ind1;
+	//Indicator ind2;
 	Label outputNr1;
 	Label outputNr2;
 	bool mute;
@@ -59,6 +59,11 @@ private:
 	float ratio2L;
 	float ratio2R;
 	Colour labelColour;
+
+	Label preFxLabel;
+	Slider preFxGain;
+	Label postFxLabel;
+	Slider postFxGain;
 
 	Frame outputFrame;
 };

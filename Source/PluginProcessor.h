@@ -89,8 +89,7 @@ private:
 	float rmsValueDbMic;
 	float rmsValueDbOut;
 	int NOM;
-	float prevIterRms[24];
-	//bool muteTab[8];
+	float *prevIterRms;
 
 	OwnedArray<float> currRmsValues;
 
@@ -107,7 +106,7 @@ private:
 		BusesProperties buses;
 		buses.addBus(false, "Output", AudioChannelSet::stereo());
 
-		for (int i = 0; i < 24; ++i)
+		for (int i = 0; i < 64; ++i)
 			buses.addBus(true, "Input #" + String(i + 1), AudioChannelSet::mono());
 
 		return buses;
@@ -115,7 +114,7 @@ private:
 	
 	bool isBusesLayoutSupported(const BusesLayout& layouts) const override
 	{
-		return (layouts.getMainInputChannels() == 24 && layouts.getMainOutputChannels() == 2);
+		return (layouts.getMainInputChannels() == 64 && layouts.getMainOutputChannels() == 2);
 	}
 	
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (AutomixerPluginAudioProcessor)

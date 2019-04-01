@@ -12,7 +12,7 @@
 #include "MicInChannelsComp.h"
 
 //==============================================================================
-MicInChannelsComp::MicInChannelsComp(int newMicNr)
+MicInChannelsComp::MicInChannelsComp(int newMicNr, int groupNr)
 {
 	micNr = 8;// newMicNr;
 	for (int i = 0; i < micNr; i++)
@@ -20,7 +20,8 @@ MicInChannelsComp::MicInChannelsComp(int newMicNr)
 		micChannelElement = new MicInputChannel;
 		micEditorArray.add(micChannelElement);
 		addAndMakeVisible(micEditorArray[i]);
-		micEditorArray[i]->setMicLabelText(String(i+1));
+		int channelNr = groupNr * 8 + i+1;
+		micEditorArray[i]->setMicLabelText(String(channelNr));
 		micEditorArray[i]->setMicNameText(String(i + 1));
 	}
 

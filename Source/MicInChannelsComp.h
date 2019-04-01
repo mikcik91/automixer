@@ -19,7 +19,7 @@
 class MicInChannelsComp    : public Component
 {
 public:
-    MicInChannelsComp(int newMicNr);
+    MicInChannelsComp(int newMicNr, int groupNr);
     ~MicInChannelsComp();
 
     void paint (Graphics&) override;

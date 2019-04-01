@@ -29,7 +29,7 @@ AutomixerPluginAudioProcessorEditor::AutomixerPluginAudioProcessorEditor (Automi
 
 	for (int i = 0; i < groupsNr; i++)
 	{
-		micInChannelComp = new MicInChannelsComp(groupsNr);
+		micInChannelComp = new MicInChannelsComp(groupsNr, i);
 		micInChannelComponents.add(micInChannelComp);
 		addChildComponent(micInChannelComponents[i]);
 		//addAndMakeVisible(micInChannelComponents[i]);
@@ -50,6 +50,7 @@ AutomixerPluginAudioProcessorEditor::~AutomixerPluginAudioProcessorEditor()
 void AutomixerPluginAudioProcessorEditor::paint (Graphics& g)
 {
 	g.fillAll(getLookAndFeel().findColour(ResizableWindow::backgroundColourId));
+	//g.fillAll(Colours::black);
 }
 
 void AutomixerPluginAudioProcessorEditor::resized()

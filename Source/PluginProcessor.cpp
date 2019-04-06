@@ -28,7 +28,8 @@ AutomixerPluginAudioProcessor::AutomixerPluginAudioProcessor()
 	rmsValueDbMic = 0.0f;
 	rmsValueDbOut = 0.0f;
 
-	bufferSize = 1024;
+	bufferSize = device->getDefaultBufferSize();// 1024;
+	sampleRate = device->getCurrentSampleRate();
 
 	inBuffer.setSize(inputMicChannelsNumber, bufferSize);
 	outBuffer.setSize(outputMicChannelsNumber, bufferSize);
@@ -39,11 +40,19 @@ AutomixerPluginAudioProcessor::AutomixerPluginAudioProcessor()
 	{
 		prevIterRms[i] = 0;
 	}
+
+	lowPassFilter = new IIRFilter;
+	highPassFilter = new IIRFilter;
+	bandPassFilter = new IIRFilter;
+	
 }
 
 AutomixerPluginAudioProcessor::~AutomixerPluginAudioProcessor()
 {
 	delete prevIterRms;
+	delete lowPassFilter;
+	delete bandPassFilter;
+	delete highPassFilter;
 }
 
 //==============================================================================
@@ -111,8 +120,9 @@ void AutomixerPluginAudioProcessor::changeProgramName(int index, const String& n
 //==============================================================================
 void AutomixerPluginAudioProcessor::prepareToPlay(double sampleRate, int samplesPerBlock)
 {
-	// Use this method as the place to do any pre-playback
-	// initialisation that you need..
+	lowPassFilter->setCoefficients(IIRCoefficients::makeLowShelf(sampleRate, 200, 1.f, 1.f));
+	highPassFilter->setCoefficients(IIRCoefficients::makeHighShelf(sampleRate, 16000, 1.f, 1.f));
+	bandPassFilter->setCoefficients(IIRCoefficients::makePeakFilter(sampleRate, 4000, 880, 1.f));
 }
 
 void AutomixerPluginAudioProcessor::releaseResources()
@@ -157,6 +167,8 @@ void AutomixerPluginAudioProcessor::processBlock(AudioBuffer<float>& buffer, Mid
 	int groupNr2 = 0;
 	int micChannel2 = 0;
 	inputMicChannelsNumber;
+
+
 	if (editor != nullptr)
 	{
 		String maxNOM_text = (editor->getThresholdComponent().getCurrentMaxNOMText().getText());
@@ -169,6 +181,8 @@ void AutomixerPluginAudioProcessor::processBlock(AudioBuffer<float>& buffer, Mid
 			//****************************************
 			groupNr = channelIn / 8;
 			micChannel = channelIn % 8;
+			//****************************************
+
 			//****************************************
 			float inputGainDb = editor->getMicInChannelsCompArray()->getUnchecked(groupNr)->getMicEditorChannel()->getUnchecked(micChannel)->getInputGainKnob().getValue();
 			float inputGain = Decibels::decibelsToGain(inputGainDb);
@@ -340,9 +354,6 @@ void AutomixerPluginAudioProcessor::processBlock(AudioBuffer<float>& buffer, Mid
 			float rmsValueDbMic33 = Decibels::gainToDecibels(inBuffer.getRMSLevel(0, 0, buffer.getNumSamples()));
 		}
 
-		//---------------------------
-		float rmsValueDbMic66 = Decibels::gainToDecibels(inBuffer.getRMSLevel(21, 0, buffer.getNumSamples()));
-		//------------------------------------------------
 		float tempAtt = (-10 * log10(NOM));
 
 		for (int k = 0; k < inputMicChannelsNumber; k++)
@@ -366,8 +377,14 @@ void AutomixerPluginAudioProcessor::processBlock(AudioBuffer<float>& buffer, Mid
 
 		for (auto channelOut = 0; channelOut < outputMicChannelsNumber; ++channelOut)
 		{
+			outBuffer.getWritePointer(channelOut);
 			for (auto channelIn = 0; channelIn < inputMicChannelsNumber; ++channelIn)
 			{
+
+				//---------------------------
+				float rmsValueDbMic66 = Decibels::gainToDecibels(inBuffer.getRMSLevel(channelIn, 0, buffer.getNumSamples()));
+				//------------------------------------------------
+
 				//****************************************
 				groupNr = channelIn / 8;
 				micChannel = channelIn % 8;
@@ -393,31 +410,47 @@ void AutomixerPluginAudioProcessor::processBlock(AudioBuffer<float>& buffer, Mid
 					outputDb = editor->getMicInChannelsCompArray()->getUnchecked(groupNr)->getMicEditorChannel()->getUnchecked(micChannel)->getAttenuationSlider()->getValue();
 					editor->getMicInChannelsCompArray()->getUnchecked(groupNr)->getMicEditorChannel()->getUnchecked(micChannel)->setAttenuationDb(outputDb);
 				}
-
+							   
 				bool channelMute = editor->getMicInChannelsCompArray()->getUnchecked(groupNr)->getMicEditorChannel()->getUnchecked(micChannel)->getMute();
 				float outputGainEnd = Decibels::decibelsToGain(outputDb);
 
 				if (!channelMute)
 				{
 					inBuffer.applyGain(channelIn, 0, buffer.getNumSamples(), outputGainEnd);
-
-					outBuffer.addFrom(channelOut, 0, inBuffer.getWritePointer(channelIn), inBuffer.getNumSamples());
-
-					float outputGainStart = Decibels::decibelsToGain(outBuffer.getRMSLevel(channelOut, 0, outBuffer.getNumSamples()));
-
-					rmsValueDbOut = Decibels::gainToDecibels(outBuffer.getRMSLevel(channelOut, 0, outBuffer.getNumSamples()));
-
-					editor->getOutputEditorChannel()->setCurrentRMS1(rmsValueDbOut);
-					editor->getOutputEditorChannel()->setCurrentRMS2(rmsValueDbOut);
+					outBuffer.addFrom(channelOut, 0, inBuffer./*getWritePointer*/getReadPointer(channelIn), inBuffer.getNumSamples());
 				}
-
 				rmsValueDbMic = Decibels::gainToDecibels(inBuffer.getRMSLevel(channelIn, 0, buffer.getNumSamples()));
 				editor->getMicInChannelsCompArray()->getUnchecked(groupNr)->getMicEditorChannel()->getUnchecked(micChannel)->setCurrentRMS(rmsValueDbMic);
-
 				editor->getMicGroupsComponent()->getGroupEditorChannel()->getUnchecked(groupNr)->getSmallMeterEditorArray()->getUnchecked(micChannel)->setCurrentRMS(rmsValueDbMic);
 			}
+
+			float outputGainPreFX = Decibels::decibelsToGain(editor->getOutputEditorChannel()->getPreFXGainKnob()->getValue());
+			float outputGainPostFX = Decibels::decibelsToGain(editor->getOutputEditorChannel()->getPostFXGainKnob()->getValue());
+
+			outBuffer.applyGain(channelOut, 0, buffer.getNumSamples(), outputGainPreFX);
+			float rmsValueDbOutPre = Decibels::gainToDecibels(outBuffer.getRMSLevel(channelOut, 0, buffer.getNumSamples()));
+			editor->getOutputEditorChannel()->setCurrentRMS1(rmsValueDbOutPre);
+
+			//Dynamic processing
+			if (editor->getFxComponent()->getComprOnOff()->getToggleState())
+			{
+				dynamicProcess(&outBuffer, buffer.getNumSamples(), channelOut);
+			}
+
+			//Frequency filters
+			if (editor->getFxComponent()->getEqOnOff()->getToggleState())
+			{
+				eqProcess(&outBuffer, buffer.getNumSamples(), channelOut);
+			}
+
+			outBuffer.applyGain(channelOut, 0, buffer.getNumSamples(), outputGainPostFX);
+			float rmsValueDbOutPost = Decibels::gainToDecibels(outBuffer.getRMSLevel(channelOut, 0, buffer.getNumSamples()));
+			editor->getOutputEditorChannel()->setCurrentRMS2(rmsValueDbOutPost);
+	
+			//buffer.clear();
 			outBuffer.clear();
 		}
+
 	}
 }
 
@@ -456,4 +489,67 @@ AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 int AutomixerPluginAudioProcessor::getNOM()
 {
 	return NOM;
+}
+
+void AutomixerPluginAudioProcessor::dynamicProcess(AudioBuffer<float> *dynBuffer, int buffsize, int channelOut)
+{
+	auto *editor = dynamic_cast<AutomixerPluginAudioProcessorEditor*>(getActiveEditor());
+	float threshold = editor->getFxComponent()->getThresholdKnob()->getValue();
+	float ratio  = editor->getFxComponent()->getRatioKnob()->getValue();
+	float attack = editor->getFxComponent()->getAttackKnob()->getValue();
+
+	static int lastAttackSamples = attack * getSampleRate() / 100;
+
+	float input = Decibels::gainToDecibels(dynBuffer->getRMSLevel(channelOut, 0, buffsize));
+	float inputGain = Decibels::decibelsToGain(input);
+	float currGain = inputGain;
+	float output;
+	float outputGain;
+	float diff;
+	float range;
+
+	int numberOfBlocks = (attack * getSampleRate() / 100) / bufferSize;
+
+	if (input > threshold)
+	{
+		diff = input + abs(threshold);
+		output = threshold + diff / ratio;
+		outputGain = Decibels::decibelsToGain(output);
+
+		range = inputGain - outputGain;
+
+		if (range > 0.00001)
+		{
+			float diff2 = range / numberOfBlocks;
+
+			lastAttackSamples -= buffsize;
+
+			if (lastAttackSamples <= 0)
+			{
+				lastAttackSamples = attack * getSampleRate() / 100;
+			}
+
+			currGain -= diff2;
+
+			dynBuffer->applyGain(channelOut, 0, buffsize, currGain);
+		}
+	}
+}
+
+void AutomixerPluginAudioProcessor::eqProcess(AudioBuffer<float> *eqBuffer, int buffsize, int channelOut)
+{
+	auto *editor = dynamic_cast<AutomixerPluginAudioProcessorEditor*>(getActiveEditor());
+
+	float lowFrGain = Decibels::decibelsToGain(editor->getFxComponent()->getLowFrKnob()->getValue());
+	float bandFrGain = Decibels::decibelsToGain(editor->getFxComponent()->getMidFrKnob()->getValue());
+	float highFrGain = Decibels::decibelsToGain(editor->getFxComponent()->getHighFrKnob()->getValue());
+
+	lowPassFilter->setCoefficients(IIRCoefficients::makeLowShelf(sampleRate, 200, 1.f, lowFrGain));
+	bandPassFilter->setCoefficients(IIRCoefficients::makePeakFilter(sampleRate, 4000, 880, bandFrGain));
+	highPassFilter->setCoefficients(IIRCoefficients::makeHighShelf(sampleRate, 16000, 1.f, highFrGain));
+
+	lowPassFilter->processSamples(eqBuffer->getWritePointer(channelOut), eqBuffer->getNumSamples());
+	bandPassFilter->processSamples(eqBuffer->getWritePointer(channelOut), eqBuffer->getNumSamples());
+	highPassFilter->processSamples(eqBuffer->getWritePointer(channelOut), eqBuffer->getNumSamples());
+
 }

@@ -16,7 +16,8 @@ AutomixerPluginAudioProcessorEditor::AutomixerPluginAudioProcessorEditor (Automi
     : AudioProcessorEditor (&p), 
 	processor (p),
 	//micInChannelComp(p.getNumInputChannels()),
-	micGroupsComp(p.getNumInputChannels()/8)
+	micGroupsComp(p.getNumInputChannels()/8),
+	outputChannel(p.getNumOutputChannels())
 {	
 	groupsNr = p.getNumInputChannels() / 8;
 

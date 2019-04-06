@@ -79,6 +79,9 @@ public:
 		return minIndex;
 	}
 
+	void dynamicProcess(AudioBuffer<float> *buffer, int buffsize, int channelOut);
+	void eqProcess(AudioBuffer<float> *buffer, int buffsize, int channelOut);
+
 private:
     //==============================================================================
 	AudioIODevice * device;
@@ -91,6 +94,8 @@ private:
 	int NOM;
 	float *prevIterRms;
 
+	int sampleRate;
+
 	OwnedArray<float> currRmsValues;
 
 	int inputMicChannelsNumber;
@@ -98,6 +103,10 @@ private:
 
 	AudioBuffer<float> inBuffer;
 	AudioBuffer<float> outBuffer;
+
+	IIRFilter *lowPassFilter;
+	IIRFilter *bandPassFilter;
+	IIRFilter *highPassFilter;
 
 	int bufferSize;
 	

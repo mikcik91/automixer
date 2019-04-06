@@ -14,7 +14,7 @@
 #include "PluginProcessor.h"
 #include "Frame.h"
 #include "ThresholdComponent.h"
-#include "CompressorComponent.h"
+#include "FxComponent.h"
 #include "MicGroupsComponent.h"
 #include "MicInChannelsComp.h"
 #include "EmptyComponent.h"
@@ -50,6 +50,11 @@ public:
 	{
 		return &micGroupsComp;
 	}
+	
+	FxComponent *getFxComponent()
+	{
+		return &compressor;
+	}
 
 	void showMicInChannelsComp(int newActiveGroupNr);
 	void mouseDown(const MouseEvent&);
@@ -66,7 +71,7 @@ private:
 	Frame mainFrame;
 	Frame waveformFrame;
 	OutputStereoChannel outputChannel;
-	CompressorComponent compressor;
+	FxComponent compressor;
 	MicGroupsComponent micGroupsComp;
 
 	EmptyComponent emptyComp;

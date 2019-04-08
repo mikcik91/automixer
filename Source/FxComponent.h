@@ -14,14 +14,25 @@
 #include "Frame.h"
 //#include "MicInputChannel.h"
 
-class CompressorComponent : public Component
+class FxComponent : public Component
 {
 public:
-	CompressorComponent();
-	~CompressorComponent();
+	FxComponent();
+	~FxComponent();
 
 	void paint(Graphics&) override;
 	void resized() override;
+
+	Slider * getThresholdKnob() { return &thresholdKnob; }
+	Slider * getRatioKnob() { return &ratioKnob; }
+	Slider * getAttackKnob() { return &attackKnob; }
+
+	Slider * getHighFrKnob() { return &highFrKnob; }
+	Slider * getMidFrKnob() { return &midFrKnob; }
+	Slider * getLowFrKnob() { return &lowFrKnob; }
+
+	ToggleButton * getComprOnOff() { return &comprOnOff;  }
+	ToggleButton * getEqOnOff() { return &eqOnOff; }
 
 private:
 

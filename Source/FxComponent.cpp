@@ -8,10 +8,10 @@
   ==============================================================================
 */
 
-#include "CompressorComponent.h"
+#include "FxComponent.h"
 
 //==============================================================================
-CompressorComponent::CompressorComponent()
+FxComponent::FxComponent()
 {
 	labelColour = juce::Colours::lightgrey;
 
@@ -66,8 +66,8 @@ CompressorComponent::CompressorComponent()
 	ratioLabel.setText("Ratio", dontSendNotification);
 
 	addAndMakeVisible(ratioKnob);
-	ratioKnob.setRange(0.f, 1.f, 0.01f);
-	ratioKnob.setValue(0.5f);
+	ratioKnob.setRange(1, 20, 1);
+	ratioKnob.setValue(1);
 	ratioKnob.setSliderStyle(Slider::Rotary);
 	ratioKnob.setTextBoxStyle(Slider::TextBoxAbove, false, 60, 15);
 	ratioKnob.setAlwaysOnTop(true);
@@ -79,7 +79,7 @@ CompressorComponent::CompressorComponent()
 	attackLabel.setText("Attack", dontSendNotification);
 
 	addAndMakeVisible(attackKnob);
-	attackKnob.setRange(0.f, 300.f, 1.f);
+	attackKnob.setRange(1.f, 300.f, 1.f);
 	attackKnob.setValue(10.f);
 	attackKnob.setTextValueSuffix(" ms");
 	attackKnob.setSliderStyle(Slider::Rotary);
@@ -142,23 +142,23 @@ CompressorComponent::CompressorComponent()
 	lowFrKnob.setAlwaysOnTop(true);
 }
 
-CompressorComponent::~CompressorComponent()
+FxComponent::~FxComponent()
 {
 }
 
 //==============================================================================
-void CompressorComponent::paint(Graphics& g)
+void FxComponent::paint(Graphics& g)
 {
 	g.fillAll(getLookAndFeel().findColour(ResizableWindow::backgroundColourId));
 	g.setColour(Colours::lightgrey);
 	g.drawRect((float)getLocalBounds().getX(), (float)getLocalBounds().getY(), (float)getLocalBounds().getWidth(), (float)getLocalBounds().getHeight(), 0.2f);
 	//g.setColour(Colours::lightgrey);
 	//g.setFont(14.0f);
-	//g.drawText("CompressorComponent", getLocalBounds(),	Justification::centred, true);
+	//g.drawText("FxComponent", getLocalBounds(),	Justification::centred, true);
 	g.drawLine(88, 85, 88, 355, 0.2f);
 }
 
-void CompressorComponent::resized()
+void FxComponent::resized()
 {
 	int width = getWidth();
 	int heigth = getHeight();

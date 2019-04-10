@@ -123,7 +123,7 @@ private:
 	
 	bool isBusesLayoutSupported(const BusesLayout& layouts) const override
 	{
-		return (layouts.getMainInputChannels() == 64 && layouts.getMainOutputChannels() == 2);
+		return (layouts.getMainInputChannels() == 64  && layouts.getMainOutputChannels() == 2);
 	}
 	
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (AutomixerPluginAudioProcessor)

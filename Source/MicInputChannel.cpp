@@ -129,6 +129,8 @@ MicInputChannel::MicInputChannel()
 	manualButton.setAlwaysOnTop(true);
 
 	muteCauseOfOutOfRange = false;
+
+	mute = false;
 }
 
 MicInputChannel::~MicInputChannel() 

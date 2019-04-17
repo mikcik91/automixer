@@ -211,6 +211,7 @@ void MicInputChannel::timerCallback(int timerID)
 		indMute.setMute(mute);
 		//soloButton.setToggleState(soloToggleState, dontSendNotification);
 		//muteButton.setToggleState(muteToggleState, dontSendNotification);
+		attenuationSlider->setValue(endSliderValue);
 	}
 	else if (timerID == 1)
 	{
@@ -218,11 +219,12 @@ void MicInputChannel::timerCallback(int timerID)
 	}
 	else if (timerID == 2)
 	{
-		bool manualButtonChecked = manualButton.getToggleState();
-		if (!manualButtonChecked)
-		{
-			simpleLinRamp(startSliderValue, endSliderValue, 0.1f, attenuationSlider);
-		}
+		//bool manualButtonChecked = manualButton.getToggleState();
+		//if (!manualButtonChecked)
+		//{
+		//	simpleLinRamp(startSliderValue, endSliderValue, 0.1f, attenuationSlider);
+		//}
+
 	}
 }
 

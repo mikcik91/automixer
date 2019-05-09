@@ -144,6 +144,8 @@ void MicGroup::changeColour(Colour newGroupBackgroundColour)
 
 void MicGroup::mouseDown(const MouseEvent&)
 {
+	sendChangeMessage();
+	
 	clickCounter++;
 	if (clickCounter == 1)
 	{
@@ -155,6 +157,7 @@ void MicGroup::mouseDown(const MouseEvent&)
 		setLastChecked(-1);
 		clickCounter = 0;
 	}
+	
 }
 
 void MicGroup::setInternalChange(bool newInternalChange)

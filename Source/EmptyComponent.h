@@ -51,11 +51,13 @@ public:
 
     void resized() override
     {
+
         // This method is where you should set the bounds of any child
         // components that your component contains..
 
     }
 
 private:
+	Slider *newSlider;
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (EmptyComponent)
 };

@@ -23,6 +23,7 @@ MicGroupsComponent::MicGroupsComponent(int newGroupNr)
 		addAndMakeVisible(groupEditorArray[i]);
 		groupEditorArray[i]->setGroupNameText(String(i + 1));
 		groupEditorArray[i]->setGroupNr(i);
+		groupEditorArray[i]->addChangeListener(this);
 	}
 
 	groupBackgroundColour = getLookAndFeel().findColour(ResizableWindow::backgroundColourId);
@@ -72,11 +73,11 @@ void MicGroupsComponent::mouseDown(const MouseEvent&)
 		}
 	}
 	*/
-
 }
 
 void MicGroupsComponent::timerCallback()
 {
+	/*/
 	int lastCheckedComp;
 	
 	for (int i = 0; i < groupNr; i++)
@@ -88,10 +89,27 @@ void MicGroupsComponent::timerCallback()
 			groupEditorArray[i]->setClickCounter(0);
 		}
 	}
-	activeGroupNr = lastCheckedComp; // groupEditorArray[i]->getLastChecked();
+	activeGroupNr = lastCheckedComp;
+	*/
 }
 
 int MicGroupsComponent::getActiveGroup()
 {
 	return activeGroupNr;
+}
+
+void MicGroupsComponent::changeListenerCallback(ChangeBroadcaster *source)
+{
+	int lastCheckedComp;
+
+	for (int i = 0; i < groupNr; i++)
+	{
+		lastCheckedComp = groupEditorArray[i]->getLastChecked();
+		if (i != lastCheckedComp && lastCheckedComp != -1)
+		{
+			groupEditorArray[i]->setActiveGroup(false);
+			groupEditorArray[i]->setClickCounter(0);
+		}
+	}
+	activeGroupNr = lastCheckedComp;
 }

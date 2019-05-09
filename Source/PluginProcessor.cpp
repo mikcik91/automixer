@@ -169,8 +169,7 @@ void AutomixerPluginAudioProcessor::processBlock(AudioBuffer<float>& buffer, Mid
 	inputMicChannelsNumber;
 
 	int ter = buffer.getNumChannels();
-
-
+	
 	if (editor != nullptr)
 	{
 		String maxNOM_text = (editor->getThresholdComponent().getCurrentMaxNOMText().getText());
@@ -180,12 +179,9 @@ void AutomixerPluginAudioProcessor::processBlock(AudioBuffer<float>& buffer, Mid
 
 		for (auto channelIn = 0; channelIn < inputMicChannelsNumber; ++channelIn)
 		{
-			//****************************************
 			groupNr = channelIn / 8;
 			micChannel = channelIn % 8;
-			//****************************************
 
-			//****************************************
 			float inputGainDb = editor->getMicInChannelsCompArray()->getUnchecked(groupNr)->getMicEditorChannel()->getUnchecked(micChannel)->getInputGainKnob().getValue();
 			float inputGain = Decibels::decibelsToGain(inputGainDb);
 
@@ -194,10 +190,9 @@ void AutomixerPluginAudioProcessor::processBlock(AudioBuffer<float>& buffer, Mid
 			{
 				for (int i = 0; i < inputMicChannelsNumber; i++)
 				{
-					//****************************************
 					groupNr2 = i / 8;
 					micChannel2 = i % 8;
-					//****************************************
+
 					if (!editor->getMicInChannelsCompArray()->getUnchecked(groupNr2)->getMicEditorChannel()->getUnchecked(micChannel2)->isSoloButtonClicked())
 					{
 						editor->getMicInChannelsCompArray()->getUnchecked(groupNr2)->getMicEditorChannel()->getUnchecked(micChannel2)
@@ -287,22 +282,20 @@ void AutomixerPluginAudioProcessor::processBlock(AudioBuffer<float>& buffer, Mid
 				editor->getMicInChannelsCompArray()->getUnchecked(groupNr)->getMicEditorChannel()->getUnchecked(micChannel)->setActive(true);
 				prevIterRms[channelIn] = rmsValueDbMic;
 				NOM++;
-			}
-			
+			}			
 		}
 
 		int nrOfMics = NOM - maxNOM;
 
 		for (auto channelIn = 0; channelIn < nrOfMics; ++channelIn)
 		{
-			
 			minRMSIndex = indexOfMinElOfArray(prevIterRms, inputMicChannelsNumber);
 			groupNr = minRMSIndex / 8;
 			micChannel = minRMSIndex % 8;
+
 			inBuffer.applyGain(minRMSIndex, 0, buffer.getNumSamples(), 0.f);
-			//AAA
 			buffer.applyGain(minRMSIndex, 0, buffer.getNumSamples(), 0.f);
-			//AAA
+
 			editor->getMicInChannelsCompArray()->getUnchecked(groupNr)->getMicEditorChannel()->getUnchecked(micChannel)->setMute(true);
 			editor->getMicInChannelsCompArray()->getUnchecked(groupNr)->getMicEditorChannel()->getUnchecked(micChannel)->setSliderValue(0.0f);
 
@@ -312,25 +305,21 @@ void AutomixerPluginAudioProcessor::processBlock(AudioBuffer<float>& buffer, Mid
 
 			prevIterRms[minRMSIndex] = 100 + minRMSIndex;
 			NOM--;
-			
 		}
 
 		for (auto channelIn = 0; channelIn < inputMicChannelsNumber; ++channelIn)
 		{
-			
-			//****************************************
 			groupNr = channelIn / 8;
 			micChannel = channelIn % 8;
-			//*************************************************************
+
 			tempValueDbMic = Decibels::gainToDecibels(inBuffer.getRMSLevel(channelIn, 0, buffer.getNumSamples()));
 			
 			if (tempValueDbMic < currentThreshold)
 			{
 				
 				inBuffer.applyGain(channelIn, 0, buffer.getNumSamples(), 0.f);
-				//AAA
 				buffer.applyGain(channelIn, 0, buffer.getNumSamples(), 0.f);
-				//AAA
+
 				editor->getMicInChannelsCompArray()->getUnchecked(groupNr)->getMicEditorChannel()->getUnchecked(micChannel)->setMute(true);
 				editor->getMicInChannelsCompArray()->getUnchecked(groupNr)->getMicEditorChannel()->getUnchecked(micChannel)->setSliderValue(0.0f);
 				editor->getMicGroupsComponent()->getGroupEditorChannel()
@@ -339,14 +328,11 @@ void AutomixerPluginAudioProcessor::processBlock(AudioBuffer<float>& buffer, Mid
 				if (tempValueDbMic != -100)
 				{
 					NOM--;
-				}
-				
+				}				
 			}
 			else
-			{
-				//TUTAJ KURDE SIE PSUUUUUUUUUUUUUUUUUUUUUJJJJJJJJJJJJJJEEEEEEEEEEEEEEEEE				
+			{			
 				editor->getMicInChannelsCompArray()->getUnchecked(groupNr)->getMicEditorChannel()->getUnchecked(micChannel)->setMute(false);
-				//DO TUTAAAAAAAAAAAAAAAAAAAAAAJJJJJJJJJJJJJJJJJJJJJJJJJ
 				editor->getMicGroupsComponent()->getGroupEditorChannel()->getUnchecked(groupNr)->getSmallIndArray()->getUnchecked(micChannel)->setMute(false);
 			}
 			
@@ -361,7 +347,6 @@ void AutomixerPluginAudioProcessor::processBlock(AudioBuffer<float>& buffer, Mid
 					editor->getThresholdComponent().setCurrentThreshold(currentThreshold);
 				}
 			}
-			
 		}
 
 		float tempAtt = (-10 * log10(NOM));
@@ -463,7 +448,6 @@ void AutomixerPluginAudioProcessor::processBlock(AudioBuffer<float>& buffer, Mid
 			editor->getOutputEditorChannel()->setCurrentRMS2(rmsValueDbOutPost);
 	
 			outBuffer.clear();			
-			
 		}
 		
 	}

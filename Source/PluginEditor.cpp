@@ -15,7 +15,7 @@
 AutomixerPluginAudioProcessorEditor::AutomixerPluginAudioProcessorEditor (AutomixerPluginAudioProcessor& p)
     : AudioProcessorEditor (&p), 
 	processor (p),
-	//micInChannelComp(p.getNumInputChannels()),
+
 	micGroupsComp(p.getNumInputChannels()/8),
 	outputChannel(p.getNumOutputChannels())
 {	
@@ -33,13 +33,13 @@ AutomixerPluginAudioProcessorEditor::AutomixerPluginAudioProcessorEditor (Automi
 		micInChannelComp = new MicInChannelsComp(groupsNr, i);
 		micInChannelComponents.add(micInChannelComp);
 		addChildComponent(micInChannelComponents[i]);
-		//addAndMakeVisible(micInChannelComponents[i]);
 	}
 
 	addChildComponent(emptyComp);
 	setResizable(true, true);
 	setSize(1280, 800);
 	startTimer(80);
+	activeGroupNr = -1;
 }
 
 AutomixerPluginAudioProcessorEditor::~AutomixerPluginAudioProcessorEditor()
@@ -51,7 +51,6 @@ AutomixerPluginAudioProcessorEditor::~AutomixerPluginAudioProcessorEditor()
 void AutomixerPluginAudioProcessorEditor::paint (Graphics& g)
 {
 	g.fillAll(getLookAndFeel().findColour(ResizableWindow::backgroundColourId));
-	//g.fillAll(Colours::black);
 }
 
 void AutomixerPluginAudioProcessorEditor::resized()
@@ -64,7 +63,7 @@ void AutomixerPluginAudioProcessorEditor::resized()
 		micInChannelComponents[i]->setBounds(getX() + 15, getY() + 320, getWidth() - 205, getHeight() - 340);
 	}
 
-	int test = 360; // (micInChannelComponents[0]->getBounds().getBottomRight().getY()) - (micInChannelComponents[0]->getY() + 130 /*130*/);
+	int test = 360; 
 
 	outputChannel.setBounds(
 		micInChannelComponents[0]->getRight(),
@@ -92,9 +91,7 @@ void AutomixerPluginAudioProcessorEditor::resized()
 void AutomixerPluginAudioProcessorEditor::timerCallback()
 {
 	thresholdComponent.setCurrentNOMLabel(processor.getNOM());
-	//***********************************
 	showMicInChannelsComp(micGroupsComp.getActiveGroup());
-	//***********************************
 }
 
 void AutomixerPluginAudioProcessorEditor::mouseDown(const MouseEvent&)
@@ -117,8 +114,9 @@ void AutomixerPluginAudioProcessorEditor::showMicInChannelsComp(int newActiveGro
 			micInChannelComponents[lastActiveGroup]->setVisible(false);
 			lastActiveGroup = newActiveGroupNr;
 		}
-		micInChannelComponents[newActiveGroupNr]->setLabelText(String(newActiveGroupNr));
+		micInChannelComponents[newActiveGroupNr]->setLabelText(String(newActiveGroupNr+1));
 		micInChannelComponents[newActiveGroupNr]->setVisible(true);
 		emptyComp.setVisible(false);
 	}
 }
+

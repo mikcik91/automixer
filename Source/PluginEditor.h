@@ -20,7 +20,7 @@
 #include "EmptyComponent.h"
 
 class AutomixerPluginAudioProcessorEditor  : public AudioProcessorEditor,
-                                             public Timer//, public ChangeListener
+                                             public Timer
 {
 public:
     AutomixerPluginAudioProcessorEditor (AutomixerPluginAudioProcessor&);
@@ -76,6 +76,7 @@ private:
 
 	EmptyComponent emptyComp;
 	int groupsNr;
+	int activeGroupNr;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (AutomixerPluginAudioProcessorEditor)
 };

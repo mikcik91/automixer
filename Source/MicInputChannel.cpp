@@ -70,9 +70,20 @@ MicInputChannel::MicInputChannel()
 	startSliderValue = 0.0f;
 	endSliderValue = 0.0f;
 	attenuationSlider->setValue(startSliderValue);
-	//attenuationSlider->onValueChange = [this] { attenuationSlider->setValue(1.0 / attenuationSlider->getValue(), dontSendNotification); };
 
 	addAndMakeVisible(attenuationSlider);
+
+	////////////////////
+	//newSlider = new Slider;
+	//newSlider->setSliderStyle(Slider::LinearVertical);
+	//newSlider->setRange(-18.0, 0.0);
+	//newSlider->setTextBoxStyle(Slider::NoTextBox, false, 90, 0);
+	//newSlider->setPopupDisplayEnabled(true, false, this);
+
+	//newSlider->setValue(-4.0f);
+
+	//addAndMakeVisible(newSlider);
+	///////////////////////
 
 	for (int i = 0; i < 7; i++)
 	{	
@@ -168,6 +179,10 @@ void MicInputChannel::resized()
 
 	attenuationSlider->setBounds(x + 70, y + 190, 30, 200);
 
+	////
+	//newSlider->setBounds(x, y + 190, 40, 200);
+	////
+
 	//for (int i = 0; i < 7; i++) sliderLabels[i]->setBounds(x + 88, 192 + 28.57*i/*i*smplMtr.getMeterSize()/6*/, 25, ratio2);	
 	for (int i = 0; i < 7; i++)
 	{
@@ -211,7 +226,12 @@ void MicInputChannel::timerCallback(int timerID)
 		indMute.setMute(mute);
 		//soloButton.setToggleState(soloToggleState, dontSendNotification);
 		//muteButton.setToggleState(muteToggleState, dontSendNotification);
-		attenuationSlider->setValue(endSliderValue);
+		bool manualButtonChecked = manualButton.getToggleState();
+		if (!manualButtonChecked)
+		{
+			attenuationSlider->setValue(endSliderValue);
+			//simpleLinRamp(startSliderValue, endSliderValue, 0.1f, attenuationSlider);
+		}
 	}
 	else if (timerID == 1)
 	{
@@ -219,11 +239,7 @@ void MicInputChannel::timerCallback(int timerID)
 	}
 	else if (timerID == 2)
 	{
-		//bool manualButtonChecked = manualButton.getToggleState();
-		//if (!manualButtonChecked)
-		//{
-		//	simpleLinRamp(startSliderValue, endSliderValue, 0.1f, attenuationSlider);
-		//}
+
 
 	}
 }

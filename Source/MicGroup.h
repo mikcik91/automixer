@@ -19,7 +19,7 @@
 //==============================================================================
 /*
 */
-class MicGroup : public Component
+class MicGroup : public Component, public ChangeBroadcaster
 {
 public:
 	MicGroup(int newMeterNr);

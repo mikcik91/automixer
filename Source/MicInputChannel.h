@@ -112,5 +112,7 @@ private:
 	bool muteToggleState;
 
 	float attenuationDb;
+
+	//Slider *newSlider;
 };
 

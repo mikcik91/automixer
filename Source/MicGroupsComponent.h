@@ -18,7 +18,8 @@
 /*
 */
 class MicGroupsComponent : public Component,
-	public Timer
+	public Timer,
+	public ChangeListener
 {
 public:
 	MicGroupsComponent(int groupNr);
@@ -39,6 +40,8 @@ public:
 	void timerCallback() override;
 
 	int getActiveGroup();
+
+	void MicGroupsComponent::changeListenerCallback(ChangeBroadcaster *source);
 
 private:
 	Frame micGroupsFrame;

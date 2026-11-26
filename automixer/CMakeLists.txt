@@ -1,0 +1,66 @@
+cmake_minimum_required(VERSION 3.22)
+
+project(automixer VERSION 2.0.0)
+
+# JUCE is expected to be available as a submodule or via find_package
+# For development, we assume JUCE is checked out at ../JUCE
+set(JUCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../JUCE" CACHE PATH "Path to JUCE")
+
+if(EXISTS "${JUCE_DIR}/CMakeLists.txt")
+    add_subdirectory("${JUCE_DIR}" juce)
+else()
+    find_package(JUCE CONFIG REQUIRED)
+endif()
+
+juce_add_plugin(automixer
+    COMPANY_NAME "Automixer"
+    PLUGIN_MANUFACTURER_CODE Atmx
+    PLUGIN_CODE Atm0
+    FORMATS AU VST3 Standalone
+    PRODUCT_NAME "Automixer"
+    BUNDLE_ID com.automixer.automixer
+    NEEDS_MIDI_INPUT FALSE
+    NEEDS_MIDI_OUTPUT FALSE
+    IS_SYNTH FALSE
+    COPY_PLUGIN_AFTER_BUILD FALSE
+)
+
+juce_add_binary_data(automixer_assets SOURCES
+    # Add binary assets here if needed
+)
+
+target_sources(automixer PRIVATE
+    Source/PluginProcessor.cpp
+    Source/PluginEditor.cpp
+    Source/Components/SimpleMeter.cpp
+    Source/Components/OutputStereoChannel.cpp
+)
+
+target_include_directories(automixer PRIVATE
+    Source
+)
+
+target_compile_definitions(automixer PUBLIC
+    JUCE_WEB_BROWSER=0
+    JUCE_USE_CURL=0
+    JUCE_VST3_HOST_CROSS_PLATFORM_UID=1
+    JUCE_DISPLAY_SPLASH_SCREEN=0
+)
+
+target_link_libraries(automixer PRIVATE
+    automixer_assets
+    juce::juce_audio_utils
+    juce::juce_audio_processors
+    juce::juce_gui_extra
+    juce::juce_dsp
+    juce::juce_core
+    juce::juce_graphics
+    juce::juce_gui_basics
+    juce::juce_data_structures
+    juce::juce_events
+    juce::juce_audio_basics
+    juce::juce_audio_formats
+    juce::juce_recommended_config_flags
+    juce::juce_recommended_lto_flags
+    juce::juce_recommended_warning_flags
+)

@@ -1,13 +1,3 @@
-/*
-  ==============================================================================
-
-    InputChannelStrip.h
-    One vertical channel strip for the 8-channel Automixer:
-    label, meter, gain knob, attenuation knob, M/S/A buttons.
-
-  ==============================================================================
-*/
-
 #pragma once
 
 #include <juce_gui_basics/juce_gui_basics.h>

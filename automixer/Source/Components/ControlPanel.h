@@ -1,13 +1,3 @@
-/*
-  ==============================================================================
-
-    ControlPanel.h
-    Bottom control bar: threshold knob, max NOM, current NOM readout,
-    master pre/post gain knobs and output meters.
-
-  ==============================================================================
-*/
-
 #pragma once
 
 #include <juce_gui_basics/juce_gui_basics.h>

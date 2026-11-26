@@ -1,11 +1,3 @@
-/*
-  ==============================================================================
-
-    ControlPanel.cpp
-
-  ==============================================================================
-*/
-
 #include "ControlPanel.h"
 
 ControlPanel::ControlPanel(automixer::GlobalState& s) : state(s)

@@ -1,21 +1,3 @@
-/*
-  ==============================================================================
-
-    PluginProcessor.cpp
-    8-in / stereo-out Automixer.
-
-    Per block:
-      1. Apply input gain per channel, measure RMS (dB).
-      2. Count active channels (NOM) above the silence floor (-90 dB).
-      3. If NOM > maxNOM, mute the quietest excess channels.
-      4. Gate channels below the threshold.
-      5. Auto attenuation = -10*log10(NOM) applied to non-manual channels.
-      6. Sum all unmuted channels into a stereo mix bus.
-      7. Apply master pre-FX gain, measure, post-FX gain, measure.
-
-  ==============================================================================
-*/
-
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 

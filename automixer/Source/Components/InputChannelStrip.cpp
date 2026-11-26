@@ -1,11 +1,3 @@
-/*
-  ==============================================================================
-
-    InputChannelStrip.cpp
-
-  ==============================================================================
-*/
-
 #include "InputChannelStrip.h"
 
 InputChannelStrip::InputChannelStrip(int idx, automixer::ChannelState& s)

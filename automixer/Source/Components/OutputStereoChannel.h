@@ -1,12 +1,3 @@
-/*
-  ==============================================================================
-
-    OutputStereoChannel.h
-    Modern JUCE port of the legacy stereo output channel strip.
-
-  ==============================================================================
-*/
-
 #pragma once
 
 #include <juce_gui_basics/juce_gui_basics.h>

@@ -1,12 +1,3 @@
-/*
-  ==============================================================================
-
-    AutomixerParams.h
-    Shared constants and per-channel state for the 8-channel Automixer.
-
-  ==============================================================================
-*/
-
 #pragma once
 
 #include <juce_core/juce_core.h>

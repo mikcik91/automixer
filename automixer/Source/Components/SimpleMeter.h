@@ -1,13 +1,3 @@
-/*
-  ==============================================================================
-
-    SimpleMeter.h
-    Vertical LED-style level meter. Geometry is derived from the actual
-    component height so it scales correctly when resized.
-
-  ==============================================================================
-*/
-
 #pragma once
 
 #include <juce_gui_basics/juce_gui_basics.h>

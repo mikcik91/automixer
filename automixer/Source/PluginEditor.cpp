@@ -1,11 +1,3 @@
-/*
-  ==============================================================================
-
-    PluginEditor.cpp
-
-  ==============================================================================
-*/
-
 #include "PluginEditor.h"
 
 AutomixerAudioProcessorEditor::AutomixerAudioProcessorEditor(AutomixerAudioProcessor& p)

@@ -1,12 +1,3 @@
-/*
-  ==============================================================================
-
-    OutputStereoChannel.cpp
-    Modern JUCE port of the legacy stereo output channel strip.
-
-  ==============================================================================
-*/
-
 #include "OutputStereoChannel.h"
 
 OutputStereoChannel::OutputStereoChannel(int newOutChannelsNr)

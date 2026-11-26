@@ -2,14 +2,34 @@ cmake_minimum_required(VERSION 3.22)
 
 project(automixer VERSION 2.0.0)
 
-# JUCE is expected to be available as a submodule or via find_package
-# For development, we assume JUCE is checked out at ../JUCE
-set(JUCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../JUCE" CACHE PATH "Path to JUCE")
+# Search for JUCE in several common locations:
+#   1. -DJUCE_DIR=C:/path/to/JUCE cache variable
+#   2. ../JUCE            (JUCE cloned inside the repo root)
+#   3. ../../JUCE         (JUCE cloned next to the repo)
+#   4. $ENV{JUCE_DIR}
+set(_JUCE_CANDIDATES
+    "${JUCE_DIR}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../JUCE"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../JUCE"
+    "$ENV{JUCE_DIR}"
+)
 
-if(EXISTS "${JUCE_DIR}/CMakeLists.txt")
-    add_subdirectory("${JUCE_DIR}" juce)
+set(JUCE_PATH "")
+foreach(_candidate IN LISTS _JUCE_CANDIDATES)
+    if(_candidate AND EXISTS "${_candidate}/CMakeLists.txt")
+        set(JUCE_PATH "${_candidate}")
+        break()
+    endif()
+endforeach()
+
+if(JUCE_PATH)
+    message(STATUS "Found JUCE at: ${JUCE_PATH}")
+    add_subdirectory("${JUCE_PATH}" juce)
 else()
-    find_package(JUCE CONFIG REQUIRED)
+    message(FATAL_ERROR
+        "JUCE not found. Clone it and either:\n"
+        "  - put it at <repo>/JUCE or <parent-of-repo>/JUCE, or\n"
+        "  - pass -DJUCE_DIR=C:/path/to/JUCE")
 endif()
 
 juce_add_plugin(automixer
@@ -23,10 +43,6 @@ juce_add_plugin(automixer
     NEEDS_MIDI_OUTPUT FALSE
     IS_SYNTH FALSE
     COPY_PLUGIN_AFTER_BUILD FALSE
-)
-
-juce_add_binary_data(automixer_assets SOURCES
-    # Add binary assets here if needed
 )
 
 target_sources(automixer PRIVATE
@@ -48,7 +64,6 @@ target_compile_definitions(automixer PUBLIC
 )
 
 target_link_libraries(automixer PRIVATE
-    automixer_assets
     juce::juce_audio_utils
     juce::juce_audio_processors
     juce::juce_gui_extra

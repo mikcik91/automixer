@@ -2,7 +2,6 @@
   ==============================================================================
 
     SimpleMeter.cpp
-    Modern JUCE port of the legacy vertical level meter component.
 
   ==============================================================================
 */
@@ -11,83 +10,61 @@
 
 SimpleMeter::SimpleMeter()
 {
-    height = 200.0f;
-    numEl = 14;
-    deltaHigh = height / 100.0f;
-    space = height / 100.0f;
-    deltaWidth = height / 50.0f;
-    ratio = (height / numEl) - space / numEl;
-    meterType = "MIC";
+    setOpaque(false);
 }
 
 void SimpleMeter::paint(juce::Graphics& g)
 {
-    updateBlock();
-
     g.fillAll(juce::Colours::black);
-    g.addTransform(juce::AffineTransform::verticalFlip(static_cast<float>(getHeight())));
 
-    const bool isThreshold = (meterType == "THRESHOLD");
+    const auto bounds = getLocalBounds().toFloat();
+    const float gap   = juce::jmax(1.0f, bounds.getHeight() * 0.03f);
+    const float barH  = (bounds.getHeight() - gap * (numElements - 1)) / numElements;
+    const int   block = levelToBlock();
 
-    for (int i = 0; i < block; ++i)
+    // Draw from bottom (i=0) up; colour thresholds from green -> red
+    for (int i = 0; i < numElements; ++i)
     {
-        if (isThreshold)
+        const float y = bounds.getBottom() - (i + 1) * barH - i * gap;
+
+        if (i < block)
         {
-            g.setColour(juce::Colours::green);
+            const float frac = static_cast<float>(i) / static_cast<float>(numElements - 1);
+            if (frac < 0.6f)
+                g.setColour(juce::Colours::green);
+            else if (frac < 0.8f)
+                g.setColour(juce::Colours::yellowgreen);
+            else if (frac < 0.9f)
+                g.setColour(juce::Colours::orange);
+            else
+                g.setColour(juce::Colours::red);
         }
         else
         {
-            if (i <= numEl / 4)
-                g.setColour(juce::Colours::green);
-            else if (i <= numEl / 2)
-                g.setColour(juce::Colours::darkgreen);
-            else if (i == static_cast<int>(numEl / 1.714f))
-                g.setColour(juce::Colours::orange);
-            else if (i == static_cast<int>(numEl / 1.5f))
-                g.setColour(juce::Colours::darkorange);
-            else if (i <= static_cast<int>(numEl / 1.333f))
-                g.setColour(juce::Colours::orangered);
-            else if (i <= static_cast<int>(numEl / 1.2f))
-                g.setColour(juce::Colours::red);
-            else if (i == static_cast<int>(numEl / 1.09f))
-                g.setColour(juce::Colours::darkred);
+            g.setColour(juce::Colour(0xff1a1a1a));
         }
 
-        g.fillRect(space,
-                   static_cast<float>(i) * ratio + space,
-                   static_cast<float>(getWidth()) - deltaWidth,
-                   ratio - space);
+        g.fillRect(bounds.getX() + 1.0f, y, bounds.getWidth() - 2.0f, barH);
     }
 }
 
-void SimpleMeter::updateBlock()
+int SimpleMeter::levelToBlock() const noexcept
 {
-    if (level < -60.0f) block = 0;
-    else if (level < -40.0f) block = 1;
-    else if (level < -28.0f) block = 2;
-    else if (level < -20.0f) block = 3;
-    else if (level < -16.0f) block = 4;
-    else if (level < -12.0f) block = 5;
-    else if (level < -8.0f)  block = 6;
-    else if (level < -4.0f)  block = 7;
-    else if (level < -2.0f)  block = 8;
-    else if (level < 0.0f)   block = 9;
-    else if (level < 2.0f)   block = 10;
-    else if (level < 4.0f)   block = 11;
-    else if (level < 6.0f)   block = 12;
-    else if (level < 8.0f)   block = 13;
-    else                      block = 14;
+    // Map -70 dB .. +10 dB onto [0, numElements]
+    constexpr float lo = -70.0f;
+    constexpr float hi = 10.0f;
+    const float t = juce::jlimit(0.0f, 1.0f, (level - lo) / (hi - lo));
+    return juce::jlimit(0, numElements, static_cast<int>(t * numElements + 0.5f));
 }
 
 void SimpleMeter::setLevel(float newLevel)
 {
-    level = juce::jlimit(-meterSize + 10.0f, 10.0f, newLevel);
+    level = juce::jlimit(-100.0f, 10.0f, newLevel);
     repaint();
 }
 
-void SimpleMeter::setNumEl(int newNumEl)
+void SimpleMeter::setNumElements(int newNumEl)
 {
-    numEl = newNumEl;
-    ratio = (height / numEl) - space / numEl;
+    numElements = juce::jmax(1, newNumEl);
     repaint();
 }

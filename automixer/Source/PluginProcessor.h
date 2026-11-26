@@ -2,7 +2,7 @@
   ==============================================================================
 
     PluginProcessor.h
-    Modern JUCE audio processor for the Automixer plugin.
+    8-channel Automixer: automatic gain riding based on RMS + NOM limiting.
 
   ==============================================================================
 */
@@ -10,6 +10,7 @@
 #pragma once
 
 #include <juce_audio_processors/juce_audio_processors.h>
+#include "AutomixerParams.h"
 
 class AutomixerAudioProcessor : public juce::AudioProcessor
 {
@@ -43,6 +44,12 @@ public:
     void getStateInformation(juce::MemoryBlock& destData) override;
     void setStateInformation(const void* data, int sizeInBytes) override;
 
+    // Shared state between DSP thread and editor (lock-free atomics)
+    std::array<automixer::ChannelState, automixer::kNumChannels> channelStates;
+    automixer::GlobalState globalState;
+
 private:
+    juce::AudioBuffer<float> mixBuffer; // stereo accumulation
+
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(AutomixerAudioProcessor)
 };

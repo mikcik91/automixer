@@ -2,7 +2,8 @@
   ==============================================================================
 
     SimpleMeter.h
-    Modern JUCE port of the legacy vertical level meter component.
+    Vertical LED-style level meter. Geometry is derived from the actual
+    component height so it scales correctly when resized.
 
   ==============================================================================
 */
@@ -19,28 +20,17 @@ public:
 
     void paint(juce::Graphics& g) override;
 
-    float getMeterSize() const { return meterSize; }
-    void setMeterSize(float newSize) { meterSize = newSize; }
-
     void setLevel(float newLevel);
-    float getRatio() const { return ratio; }
+    float getLevel() const noexcept { return level; }
 
-    void setType(juce::String newType) { meterType = std::move(newType); }
-    void setNumEl(int newNumEl);
+    void setNumElements(int newNumEl);
+    int  getNumElements() const noexcept { return numElements; }
 
 private:
-    void updateBlock();
+    int levelToBlock() const noexcept;
 
-    float level = 0.0f;
-    float meterSize = 70.0f;
-    float height = 200.0f;
-    int numEl = 14;
-    float deltaHigh = 0.0f;
-    float space = 0.0f;
-    float deltaWidth = 0.0f;
-    float ratio = 0.0f;
-    int block = 0;
-    juce::String meterType { "MIC" };
+    float level = -100.0f;
+    int   numElements = 20;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(SimpleMeter)
 };

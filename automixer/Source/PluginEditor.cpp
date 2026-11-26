@@ -2,7 +2,6 @@
   ==============================================================================
 
     PluginEditor.cpp
-    Modern JUCE editor for the Automixer plugin.
 
   ==============================================================================
 */
@@ -10,12 +9,19 @@
 #include "PluginEditor.h"
 
 AutomixerAudioProcessorEditor::AutomixerAudioProcessorEditor(AutomixerAudioProcessor& p)
-    : AudioProcessorEditor(&p),
-      processorRef(p),
-      outputChannel(2)
+    : AudioProcessorEditor(&p), processor(p)
 {
-    addAndMakeVisible(outputChannel);
-    setSize(800, 600);
+    for (int i = 0; i < automixer::kNumChannels; ++i)
+    {
+        strips[i] = std::make_unique<InputChannelStrip>(i, processor.channelStates[i]);
+        addAndMakeVisible(*strips[i]);
+    }
+
+    controlPanel = std::make_unique<ControlPanel>(processor.globalState);
+    addAndMakeVisible(*controlPanel);
+
+    setSize(8 * 90 + 16, 420 + 170 + 16);
+    setResizable(true, true);
 }
 
 AutomixerAudioProcessorEditor::~AutomixerAudioProcessorEditor() = default;
@@ -27,6 +33,11 @@ void AutomixerAudioProcessorEditor::paint(juce::Graphics& g)
 
 void AutomixerAudioProcessorEditor::resized()
 {
-    auto bounds = getLocalBounds();
-    outputChannel.setBounds(bounds.removeFromRight(170).reduced(5));
+    auto b = getLocalBounds().reduced(8);
+
+    controlPanel->setBounds(b.removeFromBottom(controlPanel->getHeight()));
+
+    const int stripW = b.getWidth() / automixer::kNumChannels;
+    for (int i = 0; i < automixer::kNumChannels; ++i)
+        strips[i]->setBounds(b.removeFromLeft(stripW).reduced(2));
 }

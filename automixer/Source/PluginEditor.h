@@ -2,7 +2,6 @@
   ==============================================================================
 
     PluginEditor.h
-    Modern JUCE editor for the Automixer plugin.
 
   ==============================================================================
 */
@@ -11,7 +10,8 @@
 
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "PluginProcessor.h"
-#include "Components/OutputStereoChannel.h"
+#include "Components/InputChannelStrip.h"
+#include "Components/ControlPanel.h"
 
 class AutomixerAudioProcessorEditor : public juce::AudioProcessorEditor
 {
@@ -22,11 +22,11 @@ public:
     void paint(juce::Graphics&) override;
     void resized() override;
 
-    OutputStereoChannel& getOutputChannel() noexcept { return outputChannel; }
-
 private:
-    AutomixerAudioProcessor& processorRef;
-    OutputStereoChannel outputChannel;
+    AutomixerAudioProcessor& processor;
+
+    std::array<std::unique_ptr<InputChannelStrip>, automixer::kNumChannels> strips;
+    std::unique_ptr<ControlPanel> controlPanel;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(AutomixerAudioProcessorEditor)
 };

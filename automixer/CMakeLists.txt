@@ -60,7 +60,9 @@ target_compile_definitions(automixer PUBLIC
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
     JUCE_VST3_HOST_CROSS_PLATFORM_UID=1
-    JUCE_DISPLAY_SPLASH_SCREEN=0
+    # New plugin (v2.0) — no released VST2 exists, safe to silence the VST2/VST3
+    # parameter-ID mismatch guard:
+    JUCE_IGNORE_VST3_MISMATCHED_PARAMETER_ID_WARNING=1
 )
 
 target_link_libraries(automixer PRIVATE

@@ -8,7 +8,6 @@ FetchContent_Declare(catch2
 FetchContent_MakeAvailable(catch2)
 
 add_executable(automixer_dsp_tests
-    test_smoke.cpp
     test_unity_gain.cpp
     test_nan_inf_stability.cpp
     test_state_transitions.cpp

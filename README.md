@@ -2,6 +2,11 @@
 
 Modern JUCE (CMake-based) port of the 2019 Projucer automixer plugin.
 
+Status: the pure C++20 DSP core ships with unit tests; the JUCE
+AudioProcessor is wired to the engine via APVTS parameters and a three-panel
+editor (bank overview, channel strips, global/master controls). Master EQ,
+compressor, and preset manager are placeholders.
+
 ## Prerequisites
 
 - **CMake** >= 3.22
@@ -41,6 +46,21 @@ cmake --build build --config Release
 | Standalone | `build/automixer_artefacts/Release/Standalone/Automixer.exe` |
 | AU (macOS) | `build/automixer_artefacts/Release/AU/Automixer.component` |
 
+## Running the UI
+
+The fastest way to see the editor is the standalone app (no DAW needed):
+
+```
+build/automixer_artefacts/Release/Standalone/Automixer.exe
+```
+
+Pick your audio device under Options -> Audio Settings; the plugin expects
+8 mono inputs summed to a stereo output. In a DAW, load the VST3 on a track
+with 8 inputs.
+
+All controls are APVTS parameters, so host automation and session state
+persistence work end to end.
+
 ## Headless tests
 
 The DSP core (`src/dsp`) is pure C++20 with no JUCE dependency and ships with
@@ -67,10 +87,14 @@ automixer/  (repo root)
 │   └── AutomixerEngine.h            — N-channel engine with bank grouping
 ├── tests/                           — Catch2 headless tests (automixer_dsp_tests)
 ├── Source/
-│   ├── PluginProcessor.h / .cpp     — audio engine (64 in / stereo out)
-│   ├── PluginEditor.h / .cpp        — main editor
+│   ├── PluginProcessor.h / .cpp     — AudioProcessor: APVTS + engine bridge
+│   ├── PluginParameters.h / .cpp    — APVTS parameter IDs and layout
+│   ├── PluginEditor.h / .cpp        — three-panel editor layout
 │   └── Components/
-│       ├── SimpleMeter.h / .cpp     — vertical LED level meter
+│       ├── InputChannelStrip.h / .cpp   — per-channel strip (gain, S/M/A, fader, meter)
+│       ├── BankOverviewPanel.h / .cpp   — group overview and bank selection
+│       ├── ControlPanel.h / .cpp        — global automixer + master controls
+│       ├── SimpleMeter.h / .cpp         — vertical LED level meter
 │       └── OutputStereoChannel.h / .cpp — stereo output strip (pre/post FX)
 └── archive/
     └── projucer-2019/               — 2019 Projucer codebase (reference only)

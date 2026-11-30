@@ -1,149 +1,194 @@
 #include "ControlPanel.h"
 
-ControlPanel::ControlPanel(automixer::GlobalState& s) : state(s)
-{
-    const auto labelColour = juce::Colours::lightgrey;
-    const juce::Font smallFont { juce::FontOptions { 11.0f } };
-    const juce::Font midFont   { juce::FontOptions { 12.0f } };
+namespace {
+juce::Label* makeLabel(juce::Label& lbl, const juce::String& text, float fontSize,
+                       bool bold = false) {
+    lbl.setText(text, juce::dontSendNotification);
+    lbl.setJustificationType(juce::Justification::centred);
+    auto options = juce::FontOptions{fontSize};
+    if (bold)
+        options = options.withStyle("Bold");
+    lbl.setFont(juce::Font(options));
+    lbl.setColour(juce::Label::textColourId, juce::Colours::lightgrey);
+    return &lbl;
+}
 
-    auto setupLabel = [&](juce::Label& lbl, const juce::String& text, const juce::Font& font)
-    {
-        addAndMakeVisible(lbl);
-        lbl.setText(text, juce::dontSendNotification);
-        lbl.setJustificationType(juce::Justification::centred);
-        lbl.setFont(font);
-        lbl.setColour(juce::Label::textColourId, labelColour);
-    };
+void setupKnob(juce::Slider& knob) {
+    knob.setSliderStyle(juce::Slider::RotaryVerticalDrag);
+    knob.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 50, 14);
+    knob.setColour(juce::Slider::textBoxTextColourId, juce::Colours::lightgrey);
+}
+} // namespace
 
-    setupLabel(thresholdLabel, "Threshold", smallFont);
-    addAndMakeVisible(thresholdKnob);
-    thresholdKnob.setRange(-80.0, 0.0, 0.1);
-    thresholdKnob.setValue(state.thresholdDb.load(), juce::dontSendNotification);
-    thresholdKnob.setSliderStyle(juce::Slider::RotaryVerticalDrag);
-    thresholdKnob.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 55, 14);
-    thresholdKnob.setColour(juce::Slider::textBoxTextColourId, labelColour);
-    thresholdKnob.onValueChange = [this]
-    {
-        state.thresholdDb.store(static_cast<float>(thresholdKnob.getValue()));
-    };
+ControlPanel::ControlPanel(juce::AudioProcessorValueTreeState& ats, automixer::GlobalState& s)
+    : state(s), thresholdAttach(ats, param::Ids::threshold, thresholdKnob),
+      attackAttach(ats, param::Ids::attack, attackKnob),
+      releaseAttach(ats, param::Ids::release, releaseKnob),
+      maxNOMAttach(ats, param::Ids::maxNOM, maxNOMKnob),
+      masterPreAttach(ats, param::Ids::masterPre, masterPreKnob),
+      masterPostAttach(ats, param::Ids::masterPost, masterPostKnob) {
+    addAndMakeVisible(algorithmToggle);
+    algorithmToggle.setToggleState(true, juce::dontSendNotification);
+    algorithmToggle.setEnabled(false);
+    algorithmToggle.setColour(juce::ToggleButton::textColourId, juce::Colours::lightgrey);
 
-    setupLabel(maxNOMLabel, "Max NOM", smallFont);
-    addAndMakeVisible(maxNOMSlider);
-    maxNOMSlider.setRange(1.0, static_cast<double>(automixer::kNumChannels), 1.0);
-    maxNOMSlider.setValue(state.maxNOM.load(), juce::dontSendNotification);
-    maxNOMSlider.setSliderStyle(juce::Slider::RotaryVerticalDrag);
-    maxNOMSlider.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 40, 14);
-    maxNOMSlider.setColour(juce::Slider::textBoxTextColourId, labelColour);
-    maxNOMSlider.onValueChange = [this]
-    {
-        state.maxNOM.store(static_cast<int>(maxNOMSlider.getValue()));
-    };
+    for (auto* knob : {&thresholdKnob, &attackKnob, &releaseKnob, &maxNOMKnob, &masterPreKnob,
+                       &masterPostKnob, &eqLowKnob, &eqMidKnob, &eqHighKnob, &compThresholdKnob,
+                       &compRatioKnob, &compMakeupKnob}) {
+        setupKnob(*knob);
+        addAndMakeVisible(*knob);
+    }
 
-    setupLabel(currentNOMLabel, "NOM", smallFont);
-    setupLabel(currentNOMValue, "0", midFont);
+    for (auto* lbl : {&thresholdLabel, &attackLabel, &releaseLabel, &maxNOMLabel, &nomLabel,
+                      &systemGainLabel, &masterPreLabel, &masterPostLabel, &eqLowLabel, &eqMidLabel,
+                      &eqHighLabel, &compThresholdLabel, &compRatioLabel, &compMakeupLabel})
+        addAndMakeVisible(*lbl);
 
-    setupLabel(masterPreLabel, "Pre FX", smallFont);
-    addAndMakeVisible(masterPreKnob);
-    masterPreKnob.setRange(-60.0, 18.0, 0.1);
-    masterPreKnob.setValue(0.0, juce::dontSendNotification);
-    masterPreKnob.setSliderStyle(juce::Slider::RotaryVerticalDrag);
-    masterPreKnob.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 55, 14);
-    masterPreKnob.setColour(juce::Slider::textBoxTextColourId, labelColour);
-    masterPreKnob.onValueChange = [this]
-    {
-        state.masterPreDb.store(static_cast<float>(masterPreKnob.getValue()));
-    };
+    makeLabel(thresholdLabel, "GATE THRESHOLD", 10.0f);
+    makeLabel(attackLabel, "ATTACK", 10.0f);
+    makeLabel(releaseLabel, "RELEASE", 10.0f);
+    makeLabel(maxNOMLabel, "MAX NOM", 10.0f);
+    makeLabel(nomLabel, "ACTIVE NOM COUNT", 10.0f);
+    makeLabel(systemGainLabel, "TOTAL SYSTEM GAIN", 10.0f);
+    makeLabel(nomValue, "0.0dB", 13.0f, true);
+    makeLabel(systemGainValue, "0.0dB", 13.0f, true);
+    nomValue.setColour(juce::Label::textColourId, juce::Colour(0xff4a9fd4));
+    systemGainValue.setColour(juce::Label::textColourId, juce::Colour(0xff4a9fd4));
 
-    setupLabel(masterPostLabel, "Post FX", smallFont);
-    addAndMakeVisible(masterPostKnob);
-    masterPostKnob.setRange(-60.0, 18.0, 0.1);
-    masterPostKnob.setValue(0.0, juce::dontSendNotification);
-    masterPostKnob.setSliderStyle(juce::Slider::RotaryVerticalDrag);
-    masterPostKnob.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 55, 14);
-    masterPostKnob.setColour(juce::Slider::textBoxTextColourId, labelColour);
-    masterPostKnob.onValueChange = [this]
-    {
-        state.masterPostDb.store(static_cast<float>(masterPostKnob.getValue()));
-    };
-
-    setupLabel(outLabel, "MASTER OUT", midFont);
     addAndMakeVisible(outMeterL);
     addAndMakeVisible(outMeterR);
-    setupLabel(outLevelL, "-inf", smallFont);
-    setupLabel(outLevelR, "-inf", smallFont);
+    makeLabel(masterPreLabel, "PRE", 10.0f);
+    makeLabel(masterPostLabel, "POST", 10.0f);
 
-    setSize(760, 170);
+    for (auto* toggle : {&masterBypass, &eqBypass, &compBypass}) {
+        addAndMakeVisible(*toggle);
+        toggle->setEnabled(false);
+        toggle->setColour(juce::ToggleButton::textColourId, juce::Colours::lightgrey);
+    }
+
+    for (auto* knob :
+         {&eqLowKnob, &eqMidKnob, &eqHighKnob, &compThresholdKnob, &compRatioKnob, &compMakeupKnob})
+        knob->setEnabled(false);
+
+    makeLabel(eqLowLabel, "Low", 10.0f);
+    makeLabel(eqMidLabel, "Mid", 10.0f);
+    makeLabel(eqHighLabel, "High", 10.0f);
+    makeLabel(compThresholdLabel, "Threshold", 10.0f);
+    makeLabel(compRatioLabel, "Ratio", 10.0f);
+    makeLabel(compMakeupLabel, "Makeup Gain", 10.0f);
+
     startTimerHz(30);
 }
 
-ControlPanel::~ControlPanel()
-{
+ControlPanel::~ControlPanel() {
     stopTimer();
 }
 
-void ControlPanel::paint(juce::Graphics& g)
-{
-    g.fillAll(getLookAndFeel().findColour(juce::ResizableWindow::backgroundColourId));
-    g.setColour(juce::Colours::grey);
-    g.drawRect(getLocalBounds().toFloat(), 0.5f);
-}
+void ControlPanel::paint(juce::Graphics& g) {
+    g.fillAll(juce::Colour(0xff353539));
 
-void ControlPanel::resized()
-{
-    auto b = getLocalBounds().reduced(6);
+    g.setColour(juce::Colours::white);
+    g.setFont(juce::Font(juce::FontOptions{13.0f}.withStyle("Bold")));
 
-    // Right side: output meters
-    auto outArea = b.removeFromRight(90);
-    outLabel.setBounds(outArea.removeFromTop(16));
-    auto meters = outArea.removeFromTop(110);
-    outMeterL.setBounds(meters.removeFromLeft(30).reduced(2));
-    outMeterR.setBounds(meters.reduced(2));
-    outLevelL.setBounds(outArea.removeFromTop(14));
-    outLevelR.setBounds(outArea.removeFromTop(14));
-
-    // Remaining: knobs in a row
-    auto row = b;
-    auto cell = [&](int w) { return row.removeFromLeft(w); };
-
-    auto thresholdCell = cell(90);
-    thresholdLabel.setBounds(thresholdCell.removeFromTop(14));
-    thresholdKnob.setBounds(thresholdCell.removeFromTop(70).reduced(4));
-
-    auto maxNOMCell = cell(80);
-    maxNOMLabel.setBounds(maxNOMCell.removeFromTop(14));
-    maxNOMSlider.setBounds(maxNOMCell.removeFromTop(70).reduced(4));
-
-    auto nomCell = cell(60);
-    currentNOMLabel.setBounds(nomCell.removeFromTop(14));
-    currentNOMValue.setBounds(nomCell.removeFromTop(30));
-
-    auto preCell = cell(90);
-    masterPreLabel.setBounds(preCell.removeFromTop(14));
-    masterPreKnob.setBounds(preCell.removeFromTop(70).reduced(4));
-
-    auto postCell = cell(90);
-    masterPostLabel.setBounds(postCell.removeFromTop(14));
-    masterPostKnob.setBounds(postCell.removeFromTop(70).reduced(4));
-}
-
-void ControlPanel::timerCallback()
-{
-    const int nom = state.currentNOM.load();
-    currentNOMValue.setText(juce::String(nom), juce::dontSendNotification);
-
-    const float preDb  = state.outRmsPreDb.load();
-    const float postDb = state.outRmsPostDb.load();
-
-    outMeterL.setLevel(juce::jlimit(-70.0f, 10.0f, preDb));
-    outMeterR.setLevel(juce::jlimit(-70.0f, 10.0f, postDb));
-
-    auto fmt = [](float v)
-    {
-        if (v <= -99.0f) return juce::String("-inf");
-        return juce::String(v, 1);
+    auto header = [this, &g](int y, const juce::String& text) {
+        g.drawText(text, juce::Rectangle<int>(0, y, getWidth(), 22), juce::Justification::centred);
     };
-    outLevelL.setText(fmt(preDb), juce::dontSendNotification);
-    outLevelR.setText(fmt(postDb), juce::dontSendNotification);
+    header(0, "GLOBAL AUTOMIXER CONTROLS");
+
+    g.setColour(juce::Colour(0xff4a4a4e));
+    g.drawRect(getLocalBounds().toFloat(), 1.0f);
+    g.drawRect(juce::Rectangle<float>(4.0f, 148.0f, getWidth() - 8.0f, 96.0f), 1.0f);
+    g.drawRect(juce::Rectangle<float>(4.0f, 250.0f, getWidth() - 8.0f, 96.0f), 1.0f);
+
+    g.setColour(juce::Colours::white);
+    g.setFont(juce::Font(juce::FontOptions{12.0f}.withStyle("Bold")));
+    g.drawText("MASTER & FX", juce::Rectangle<int>(0, 150, getWidth(), 18),
+               juce::Justification::centred);
+    g.drawText("3-BAND EQ", juce::Rectangle<int>(0, 252, getWidth(), 18),
+               juce::Justification::centred);
+    g.drawText("MASTER COMPRESSOR", juce::Rectangle<int>(0, 350, getWidth(), 18),
+               juce::Justification::centred);
+}
+
+void ControlPanel::resized() {
+    auto b = getLocalBounds().reduced(6);
+    b.removeFromTop(24); // title
+
+    auto row = [&](int h) { return b.removeFromTop(h); };
+
+    algorithmToggle.setBounds(row(22).reduced(2));
+
+    auto      knobs    = row(96);
+    const int kw       = knobs.getWidth() / 4;
+    auto      knobCell = [&](juce::Label& lbl, juce::Slider& k) {
+        auto c = knobs.removeFromLeft(kw).reduced(1);
+        lbl.setBounds(c.removeFromTop(14));
+        k.setBounds(c);
+    };
+    knobCell(thresholdLabel, thresholdKnob);
+    knobCell(attackLabel, attackKnob);
+    knobCell(releaseLabel, releaseKnob);
+    knobCell(maxNOMLabel, maxNOMKnob);
+
+    b.removeFromTop(6);
+    auto      readouts = row(24);
+    const int rw       = readouts.getWidth() / 2;
+    nomLabel.setBounds(readouts.removeFromLeft(rw / 2));
+    nomValue.setBounds(readouts.removeFromLeft(rw / 2));
+    systemGainLabel.setBounds(readouts.removeFromLeft(rw / 2));
+    systemGainValue.setBounds(readouts);
+
+    b.removeFromTop(30); // MASTER & FX header
+    auto      masterArea = row(84);
+    auto      meters     = masterArea.removeFromLeft(masterArea.getWidth() / 3);
+    const int mh         = meters.getHeight() / 2;
+    outMeterL.setBounds(meters.removeFromTop(mh).reduced(2));
+    outMeterR.setBounds(meters.reduced(2));
+    const int kw2        = masterArea.getWidth() / 3;
+    auto      masterCell = [&](juce::Label& lbl, juce::Slider& k) {
+        auto c = masterArea.removeFromLeft(kw2).reduced(1);
+        lbl.setBounds(c.removeFromBottom(14));
+        k.setBounds(c);
+    };
+    masterCell(masterPreLabel, masterPreKnob);
+    masterCell(masterPostLabel, masterPostKnob);
+    masterBypass.setBounds(masterArea.reduced(1));
+
+    b.removeFromTop(30); // EQ header
+    auto eqArea = row(84);
+    eqBypass.setBounds(eqArea.removeFromLeft(eqArea.getWidth() / 4).reduced(1));
+    const int kw3    = eqArea.getWidth() / 3;
+    auto      eqCell = [&](juce::Label& lbl, juce::Slider& k) {
+        auto c = eqArea.removeFromLeft(kw3).reduced(1);
+        lbl.setBounds(c.removeFromBottom(14));
+        k.setBounds(c);
+    };
+    eqCell(eqLowLabel, eqLowKnob);
+    eqCell(eqMidLabel, eqMidKnob);
+    eqCell(eqHighLabel, eqHighKnob);
+
+    b.removeFromTop(28); // compressor header
+    auto compArea = b.removeFromTop(84);
+    compBypass.setBounds(compArea.removeFromLeft(compArea.getWidth() / 4).reduced(1));
+    const int kw4      = compArea.getWidth() / 3;
+    auto      compCell = [&](juce::Label& lbl, juce::Slider& k) {
+        auto c = compArea.removeFromLeft(kw4).reduced(1);
+        lbl.setBounds(c.removeFromBottom(14));
+        k.setBounds(c);
+    };
+    compCell(compThresholdLabel, compThresholdKnob);
+    compCell(compRatioLabel, compRatioKnob);
+    compCell(compMakeupLabel, compMakeupKnob);
+}
+
+void ControlPanel::timerCallback() {
+    nomValue.setText(juce::String(state.currentNOM.load()) + " open", juce::dontSendNotification);
+
+    const float totalDb = state.masterPreDb.load() + state.masterPostDb.load();
+    systemGainValue.setText(juce::String(totalDb, 1) + " dB", juce::dontSendNotification);
+
+    outMeterL.setLevel(juce::jlimit(-70.0f, 10.0f, state.outRmsPreDb.load()));
+    outMeterR.setLevel(juce::jlimit(-70.0f, 10.0f, state.outRmsPostDb.load()));
 
     repaint();
 }

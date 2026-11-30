@@ -1,42 +1,59 @@
 #pragma once
 
-#include <juce_gui_basics/juce_gui_basics.h>
-#include <juce_events/juce_events.h>
-#include "SimpleMeter.h"
 #include "../AutomixerParams.h"
+#include "../PluginParameters.h"
+#include "SimpleMeter.h"
+#include <juce_audio_processors/juce_audio_processors.h>
+#include <juce_gui_basics/juce_gui_basics.h>
 
-class ControlPanel : public juce::Component,
-                     public juce::Timer
-{
-public:
-    explicit ControlPanel(automixer::GlobalState& state);
+// Right column: global automixer controls, master section with output
+// meters, and disabled EQ / compressor placeholders (master FX DSP is not
+// implemented yet).
+class ControlPanel : public juce::Component, public juce::Timer {
+  public:
+    ControlPanel(juce::AudioProcessorValueTreeState& apvts, automixer::GlobalState& state);
     ~ControlPanel() override;
 
     void paint(juce::Graphics& g) override;
     void resized() override;
 
-private:
+  private:
     void timerCallback() override;
 
     automixer::GlobalState& state;
 
-    juce::Label   thresholdLabel;
-    juce::Slider  thresholdKnob;
-    juce::Label   maxNOMLabel;
-    juce::Slider  maxNOMSlider;
-    juce::Label   currentNOMLabel;
-    juce::Label   currentNOMValue;
+    // Global automixer controls
+    juce::ToggleButton algorithmToggle{"DUGAN GAIN-SHARING"}; // placeholder
+    juce::Slider       thresholdKnob;
+    juce::Slider       attackKnob;
+    juce::Slider       releaseKnob;
+    juce::Slider       maxNOMKnob;
+    juce::Label        thresholdLabel, attackLabel, releaseLabel, maxNOMLabel;
+    juce::Label        nomLabel, nomValue, systemGainLabel, systemGainValue;
 
-    juce::Label   masterPreLabel;
-    juce::Slider  masterPreKnob;
-    juce::Label   masterPostLabel;
-    juce::Slider  masterPostKnob;
+    juce::AudioProcessorValueTreeState::SliderAttachment thresholdAttach;
+    juce::AudioProcessorValueTreeState::SliderAttachment attackAttach;
+    juce::AudioProcessorValueTreeState::SliderAttachment releaseAttach;
+    juce::AudioProcessorValueTreeState::SliderAttachment maxNOMAttach;
 
-    SimpleMeter   outMeterL;
-    SimpleMeter   outMeterR;
-    juce::Label   outLevelL;
-    juce::Label   outLevelR;
-    juce::Label   outLabel;
+    // Master section
+    SimpleMeter        outMeterL;
+    SimpleMeter        outMeterR;
+    juce::Slider       masterPreKnob;
+    juce::Slider       masterPostKnob;
+    juce::Label        masterPreLabel, masterPostLabel;
+    juce::ToggleButton masterBypass{"BYPASS"}; // placeholder
+
+    juce::AudioProcessorValueTreeState::SliderAttachment masterPreAttach;
+    juce::AudioProcessorValueTreeState::SliderAttachment masterPostAttach;
+
+    // Disabled FX placeholders
+    juce::ToggleButton eqBypass{"BYPASS"};
+    juce::Slider       eqLowKnob, eqMidKnob, eqHighKnob;
+    juce::Label        eqLowLabel, eqMidLabel, eqHighLabel;
+    juce::ToggleButton compBypass{"BYPASS"};
+    juce::Slider       compThresholdKnob, compRatioKnob, compMakeupKnob;
+    juce::Label        compThresholdLabel, compRatioLabel, compMakeupLabel;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ControlPanel)
 };

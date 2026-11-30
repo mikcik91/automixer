@@ -1,24 +1,32 @@
 #pragma once
 
-#include <juce_audio_processors/juce_audio_processors.h>
-#include "PluginProcessor.h"
-#include "Components/InputChannelStrip.h"
+#include "Components/BankOverviewPanel.h"
 #include "Components/ControlPanel.h"
+#include "Components/InputChannelStrip.h"
+#include "PluginProcessor.h"
+#include <juce_audio_processors/juce_audio_processors.h>
 
-class AutomixerAudioProcessorEditor : public juce::AudioProcessorEditor
-{
-public:
+class AutomixerAudioProcessorEditor : public juce::AudioProcessorEditor {
+  public:
     explicit AutomixerAudioProcessorEditor(AutomixerAudioProcessor&);
     ~AutomixerAudioProcessorEditor() override;
 
     void paint(juce::Graphics&) override;
     void resized() override;
 
-private:
+  private:
     AutomixerAudioProcessor& processor;
 
     std::array<std::unique_ptr<InputChannelStrip>, automixer::kNumChannels> strips;
-    std::unique_ptr<ControlPanel> controlPanel;
+    BankOverviewPanel                                                       bankOverview;
+    ControlPanel                                                            controlPanel;
+
+    juce::Label      titleLabel;
+    juce::Label      dspLoadLabel;
+    juce::Label      latencyLabel;
+    juce::ComboBox   presetBox;
+    juce::TextButton bypassButton{"BYPASS"};
+    juce::Label      versionLabel;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(AutomixerAudioProcessorEditor)
 };

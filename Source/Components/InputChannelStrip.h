@@ -1,39 +1,41 @@
 #pragma once
 
-#include <juce_gui_basics/juce_gui_basics.h>
-#include <juce_events/juce_events.h>
-#include "SimpleMeter.h"
 #include "../AutomixerParams.h"
+#include "../PluginParameters.h"
+#include "SimpleMeter.h"
+#include <juce_audio_processors/juce_audio_processors.h>
+#include <juce_gui_basics/juce_gui_basics.h>
 
-class InputChannelStrip : public juce::Component,
-                          public juce::Timer
-{
-public:
-    explicit InputChannelStrip(int channelIndex, automixer::ChannelState& state);
+class InputChannelStrip : public juce::Component, public juce::Timer {
+  public:
+    InputChannelStrip(int channelIndex, juce::AudioProcessorValueTreeState& apvts,
+                      automixer::ChannelState& state);
     ~InputChannelStrip() override;
 
     void paint(juce::Graphics& g) override;
     void resized() override;
 
-    automixer::ChannelState& getState() noexcept { return state; }
-
-private:
+  private:
     void timerCallback() override;
 
-    int channelIndex;
+    int                      channelIndex;
     automixer::ChannelState& state;
 
-    juce::Label   channelLabel;
-    juce::Label   levelLabel;
-    SimpleMeter   meter;
-    juce::Slider  inputGainKnob;
-    juce::Slider  attenuationKnob;
-    juce::Label   inputGainLabel;
-    juce::Label   attenuationLabel;
-    juce::ToggleButton muteButton   { "M" };
-    juce::ToggleButton soloButton   { "S" };
-    juce::ToggleButton autoButton   { "A" };
-    juce::ToggleButton manualButton { "MAN" };
+    juce::Label        channelLabel;
+    juce::Label        inputGainLabel;
+    SimpleMeter        meter;
+    juce::Slider       inputGainKnob;
+    juce::Slider       manualGainFader;
+    juce::ToggleButton soloButton{"SOLO"};
+    juce::ToggleButton muteButton{"MUTE"};
+    juce::ToggleButton autoButton{"AUTO"};
+    juce::Label        attenuationLabel;
+
+    juce::AudioProcessorValueTreeState::SliderAttachment inputGainAttach;
+    juce::AudioProcessorValueTreeState::SliderAttachment manualGainAttach;
+    juce::AudioProcessorValueTreeState::ButtonAttachment soloAttach;
+    juce::AudioProcessorValueTreeState::ButtonAttachment muteAttach;
+    juce::ParameterAttachment                            modeAttach;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(InputChannelStrip)
 };

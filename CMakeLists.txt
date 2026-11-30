@@ -53,6 +53,7 @@ target_sources(automixer PRIVATE
     Source/Components/OutputStereoChannel.cpp
     Source/Components/ControlPanel.cpp
     Source/Components/InputChannelStrip.cpp
+    Source/Components/BankOverviewPanel.cpp
 )
 
 target_include_directories(automixer PRIVATE

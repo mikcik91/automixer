@@ -50,6 +50,8 @@ target_sources(automixer PRIVATE
     Source/PluginEditor.cpp
     Source/Components/SimpleMeter.cpp
     Source/Components/OutputStereoChannel.cpp
+    Source/Components/ControlPanel.cpp
+    Source/Components/InputChannelStrip.cpp
 )
 
 target_include_directories(automixer PRIVATE

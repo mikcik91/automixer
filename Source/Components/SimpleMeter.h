@@ -16,6 +16,12 @@ public:
     void setNumElements(int newNumEl);
     int  getNumElements() const noexcept { return numElements; }
 
+    // dB range displayed by the meter: [-70, +10]
+    float getMeterSize() const noexcept { return 80.0f; }
+
+    // Vertical span of one scale segment, for label layout (14 segments).
+    float getRatio() const noexcept { return static_cast<float>(getHeight() - 2) / 14.0f; }
+
 private:
     int levelToBlock() const noexcept;
 

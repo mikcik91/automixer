@@ -1,6 +1,8 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 
+#include <algorithm>
+
 AutomixerAudioProcessor::AutomixerAudioProcessor()
     : AudioProcessor(BusesProperties()
           .withInput("Input",  juce::AudioChannelSet::canonicalChannelSet(automixer::kNumChannels), true)
@@ -97,7 +99,8 @@ void AutomixerAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer,
             if (channelStates[ch].active.load())
                 order.add(ch);
 
-        order.sort([&](int a, int b) { return rmsDb[a] < rmsDb[b]; });
+        std::sort(order.begin(), order.end(),
+                  [&](int a, int b) { return rmsDb[a] < rmsDb[b]; });
 
         for (int i = 0; i < excess && i < order.size(); ++i)
         {

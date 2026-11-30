@@ -1,5 +1,7 @@
 Build/
 build/
+build-tests/
+build*/
 cmake-build-*/
 *.xcodeproj/xcuserdata/
 *.xcworkspace/xcuserdata/

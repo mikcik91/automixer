@@ -20,7 +20,8 @@ parent/
 └── JUCE/
 ```
 
-- A C++17 compiler (MSVC 2022 on Windows, Clang on macOS, GCC on Linux)
+- A C++20 compiler for the DSP core and tests (MSVC 2022 on Windows, Clang on
+  macOS, GCC on Linux); the JUCE plugin itself builds as C++17
 
 ## Build
 
@@ -40,11 +41,31 @@ cmake --build automixer/build --config Release
 | Standalone | `automixer/build/automixer_artefacts/Release/Standalone/Automixer.exe` |
 | AU (macOS) | `automixer/build/automixer_artefacts/Release/AU/Automixer.component` |
 
+## Headless tests
+
+The DSP core (`src/dsp`) is pure C++20 with no JUCE dependency and ships with
+Catch2 unit tests. They build and run without any JUCE checkout:
+
+```powershell
+cmake -S automixer -B automixer/build-tests -DAUTOMIXER_BUILD_TESTS=ON
+cmake --build automixer/build-tests --target automixer_dsp_tests --config Release
+ctest --test-dir automixer/build-tests -C Release --output-on-failure
+```
+
 ## Project structure
 
 ```
 automixer/
 ├── CMakeLists.txt
+├── src/dsp/                         — pure C++20 DSP core (no JUCE, no UI)
+│   ├── DspTypes.h                   — sample type, channel/bank limits, ChannelMode
+│   ├── ChannelControls.h            — lock-free per-channel + global controls
+│   ├── ChannelEnvelope.h            — RMS envelope with hysteresis gate
+│   ├── NomCounter.h                 — gated NOM / Max NOM, -10log10(NOM) attenuation
+│   ├── GainShare.h                  — Dugan-style gain ramp
+│   ├── ChannelProcessor.h           — per-channel trim -> detect -> gain
+│   └── AutomixerEngine.h            — N-channel engine with bank grouping
+├── tests/                           — Catch2 headless tests (automixer_dsp_tests)
 └── Source/
     ├── PluginProcessor.h / .cpp     — audio engine (64 in / stereo out)
     ├── PluginEditor.h / .cpp        — main editor

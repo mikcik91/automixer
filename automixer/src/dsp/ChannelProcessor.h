@@ -27,6 +27,8 @@ namespace automixer::dsp
 
         ChannelEnvelope &envelope() noexcept { return envelope_; }
         GainShare &gainShare() noexcept { return gainShare_; }
+        const ChannelEnvelope &envelope() const noexcept { return envelope_; }
+        const GainShare &gainShare() const noexcept { return gainShare_; }
 
         // Processes one block in place: non-finite input samples are sanitized to
         // silence, then the input trim and automix gain are applied. Returns the

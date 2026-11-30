@@ -47,6 +47,7 @@ juce_add_plugin(automixer
 
 target_sources(automixer PRIVATE
     Source/PluginProcessor.cpp
+    Source/PluginParameters.cpp
     Source/PluginEditor.cpp
     Source/Components/SimpleMeter.cpp
     Source/Components/OutputStereoChannel.cpp

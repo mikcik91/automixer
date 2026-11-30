@@ -1,12 +1,11 @@
 #pragma once
 
-#include <juce_audio_processors/juce_audio_processors.h>
 #include "AutomixerParams.h"
+#include "PluginParameters.h"
 #include "dsp/AutomixerEngine.h"
-
-class AutomixerAudioProcessor : public juce::AudioProcessor
-{
-public:
+#include <juce_audio_processors/juce_audio_processors.h>
+class AutomixerAudioProcessor : public juce::AudioProcessor {
+  public:
     AutomixerAudioProcessor();
     ~AutomixerAudioProcessor() override;
 
@@ -18,35 +17,54 @@ public:
     void processBlock(juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
 
     juce::AudioProcessorEditor* createEditor() override;
-    bool hasEditor() const override;
+    bool                        hasEditor() const override;
 
     const juce::String getName() const override;
 
-    bool acceptsMidi() const override;
-    bool producesMidi() const override;
-    bool isMidiEffect() const override;
+    bool   acceptsMidi() const override;
+    bool   producesMidi() const override;
+    bool   isMidiEffect() const override;
     double getTailLengthSeconds() const override;
 
-    int getNumPrograms() override;
-    int getCurrentProgram() override;
-    void setCurrentProgram(int index) override;
+    int                getNumPrograms() override;
+    int                getCurrentProgram() override;
+    void               setCurrentProgram(int index) override;
     const juce::String getProgramName(int index) override;
-    void changeProgramName(int index, const juce::String& newName) override;
+    void               changeProgramName(int index, const juce::String& newName) override;
 
     void getStateInformation(juce::MemoryBlock& destData) override;
     void setStateInformation(const void* data, int sizeInBytes) override;
 
     // Shared state between DSP thread and editor (lock-free atomics):
-    // UI thread writes the control fields, audio thread publishes meters.
+    // synced from APVTS parameters on the audio thread; meters published back.
     std::array<automixer::ChannelState, automixer::kNumChannels> channelStates;
-    automixer::GlobalState globalState;
+    automixer::GlobalState                                       globalState;
 
-private:
+    juce::AudioProcessorValueTreeState apvts;
+
+  private:
+    void syncParametersToState() noexcept;
     void pushControlsToEngine() noexcept;
     void publishMetersToState(int numSamples) noexcept;
 
+    // Raw parameter pointers cached at construction; reading them on the
+    // audio thread is a lock-free atomic load.
+    std::array<std::atomic<float>*, automixer::kNumChannels> pInputGain{};
+    std::array<std::atomic<float>*, automixer::kNumChannels> pManualGain{};
+    std::array<std::atomic<float>*, automixer::kNumChannels> pPriority{};
+    std::array<std::atomic<float>*, automixer::kNumChannels> pMode{};
+    std::array<std::atomic<float>*, automixer::kNumChannels> pMute{};
+    std::array<std::atomic<float>*, automixer::kNumChannels> pSolo{};
+    std::atomic<float>*                                      pThreshold  = nullptr;
+    std::atomic<float>*                                      pAttack     = nullptr;
+    std::atomic<float>*                                      pRelease    = nullptr;
+    std::atomic<float>*                                      pGainRamp   = nullptr;
+    std::atomic<float>*                                      pMaxNOM     = nullptr;
+    std::atomic<float>*                                      pMasterPre  = nullptr;
+    std::atomic<float>*                                      pMasterPost = nullptr;
+
     automixer::dsp::AutomixerEngine engine;
-    juce::AudioBuffer<float> mixBuffer; // stereo accumulation
+    juce::AudioBuffer<float>        mixBuffer; // stereo accumulation
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(AutomixerAudioProcessor)
 };

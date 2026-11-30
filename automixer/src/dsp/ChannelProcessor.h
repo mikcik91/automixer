@@ -6,17 +6,13 @@
 
 namespace automixer::dsp {
 
-// Bus-wide context handed to every channel for one block.
 struct ChannelContext {
     float nomAttenuationDb = 0.0f; // shared attenuation of this channel's bank
     bool  anySoloActive    = false;
 };
 
-// One input channel: input trim, detector and Dugan gain ramp, applied in
-// place. The engine decides targets and NOM; this class owns per-channel
-// state and the sample loop.
-//
-// Real-time safety: no allocation, no locks; prepare() does the setup.
+// One input channel: trim -> detector -> Dugan gain, in place. The engine
+// decides targets and NOM; this class owns the per-channel sample loop.
 class ChannelProcessor {
   public:
     void prepare(float sampleRate) noexcept;
@@ -35,9 +31,8 @@ class ChannelProcessor {
         return gainShare_;
     }
 
-    // Processes one block in place: non-finite input samples are sanitized to
-    // silence, then the input trim and automix gain are applied. Returns the
-    // gate decision for this block.
+    // Processes one block in place; returns the gate decision. Non-finite
+    // input samples are sanitized to silence.
     bool process(Sample* samples, int numSamples, const ChannelControls& controls,
                  const ChannelContext& context) noexcept;
 

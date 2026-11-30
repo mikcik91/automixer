@@ -18,7 +18,7 @@ void ChannelEnvelope::reset() noexcept {
 }
 
 void ChannelEnvelope::setTimes(float attackMs, float releaseMs) noexcept {
-    // Per-sample one-pole time constants; process() raises them to block size.
+    // Per-sample coefficients; process() raises them to the block length.
     const float tauAttackSamples  = 0.001f * std::max(attackMs, 0.01f) * sampleRate_;
     const float tauReleaseSamples = 0.001f * std::max(releaseMs, 0.01f) * sampleRate_;
     attackCoef_                   = std::exp(-1.0f / tauAttackSamples);
@@ -34,8 +34,7 @@ float ChannelEnvelope::process(const Sample* samples, int numSamples) noexcept {
     if (samples == nullptr || numSamples <= 0)
         return rmsDb_;
 
-    // Block mean square; non-finite samples are excluded so NaN/Inf cannot
-    // move the detector.
+    // Non-finite samples are excluded so NaN/Inf cannot move the detector.
     double sumSquares = 0.0;
     int    counted    = 0;
     for (int i = 0; i < numSamples; ++i) {
@@ -49,14 +48,13 @@ float ChannelEnvelope::process(const Sample* samples, int numSamples) noexcept {
     float targetDb = kSilenceDb;
     if (counted > 0) {
         const float rms = std::sqrt((float)(sumSquares / (double)counted));
-        if (rms > 1.0e-6f) // below -120 dBFS counts as silence
+        if (rms > 1.0e-6f) // below -120 dBFS is silence
             targetDb = std::clamp(gainToDb(rms), kSilenceDb, 0.0f);
     }
 
-    // One-pole toward the block level: attack on the rise, release on the fall.
-    const float& coefPerSample = (targetDb > rmsDb_) ? attackCoef_ : releaseCoef_;
-    const float  blockCoef     = std::pow(coefPerSample, (float)numSamples);
-    rmsDb_                     = targetDb + blockCoef * (rmsDb_ - targetDb);
+    const float coefPerSample = (targetDb > rmsDb_) ? attackCoef_ : releaseCoef_;
+    const float blockCoef     = std::pow(coefPerSample, (float)numSamples);
+    rmsDb_                    = targetDb + blockCoef * (rmsDb_ - targetDb);
 
     if (rmsDb_ >= openDb_)
         open_ = true;

@@ -7,14 +7,12 @@
 
 namespace automixer::dsp {
 
-// Lock-free per-channel controls: the UI/parameter thread writes, the audio
-// thread reads inside process(). All fields are relaxed atomics; a one-block
-// skew between threads is acceptable by design.
+// UI/parameter thread writes, audio thread reads; relaxed atomics, a
+// one-block skew between threads is acceptable by design.
 struct ChannelControls {
-    std::atomic<float> inputGainDb{0.0f};  // input trim, dB
-    std::atomic<float> manualGainDb{0.0f}; // fixed target in Manual mode, dB
-    std::atomic<float> priorityGainDb{
-        0.0f}; // attenuation relief in Priority mode, dB (<= 0 dB effect)
+    std::atomic<float>        inputGainDb{0.0f};
+    std::atomic<float>        manualGainDb{0.0f};   // target in Manual mode
+    std::atomic<float>        priorityGainDb{0.0f}; // attenuation relief in Priority mode
     std::atomic<std::uint8_t> mode{static_cast<std::uint8_t>(ChannelMode::Auto)};
 
     void setMode(ChannelMode m) noexcept {
@@ -26,16 +24,15 @@ struct ChannelControls {
     }
 };
 
-// Lock-free global controls (detector ballistics, masters, NOM limit).
 struct GlobalControls {
-    std::atomic<float> thresholdOpenDb{-40.0f};  // gate opens at/above this envelope level
-    std::atomic<float> thresholdCloseDb{-44.0f}; // gate closes at/below this (hysteresis band)
+    std::atomic<float> thresholdOpenDb{-40.0f};
+    std::atomic<float> thresholdCloseDb{-44.0f}; // hysteresis: <= thresholdOpenDb
     std::atomic<float> attackMs{5.0f};
     std::atomic<float> releaseMs{120.0f};
-    std::atomic<float> gainRampMs{30.0f}; // Dugan gain-sharing time constant
+    std::atomic<float> gainRampMs{30.0f};
     std::atomic<float> masterPreDb{0.0f};
     std::atomic<float> masterPostDb{0.0f};
-    std::atomic<int>   maxNOM{4}; // clamp for shared attenuation
+    std::atomic<int>   maxNOM{4};
 };
 
 static_assert(std::atomic<float>::is_always_lock_free);

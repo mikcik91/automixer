@@ -33,8 +33,8 @@ bool ChannelProcessor::process(Sample* samples, int numSamples, const ChannelCon
         return false;
     }
 
-    // Target gain in dB, per mode. Gated-closed auto-family channels ramp to
-    // unity (classic Dugan); open ones take the shared bank attenuation.
+    // Gated-closed channels ramp to unity (classic Dugan); open ones take
+    // the shared bank attenuation.
     float targetDb;
     switch (controls.getMode()) {
     case ChannelMode::Manual:
@@ -61,9 +61,8 @@ bool ChannelProcessor::process(Sample* samples, int numSamples, const ChannelCon
         break;
     }
 
-    // Any active solo silences every non-soloed channel, regardless of mode.
     if (context.anySoloActive && controls.getMode() != ChannelMode::Solo)
-        targetDb = kSilenceDb;
+        targetDb = kSilenceDb; // an active solo silences every non-soloed channel
 
     const float inputGain = dbToGain(controls.inputGainDb.load(std::memory_order_relaxed));
     for (int i = 0; i < numSamples; ++i)

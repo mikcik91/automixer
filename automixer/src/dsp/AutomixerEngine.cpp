@@ -41,7 +41,6 @@ void AutomixerEngine::process(Sample* const* channelBuffers, int numSamples) noe
     if (channelBuffers == nullptr || n <= 0 || numSamples <= 0)
         return;
 
-    // Snapshot globals once per block (relaxed; one-block skew by design).
     const float openDb = globals_.thresholdOpenDb.load(std::memory_order_relaxed);
     const float closeDb =
         std::min(globals_.thresholdCloseDb.load(std::memory_order_relaxed), openDb);
@@ -57,7 +56,7 @@ void AutomixerEngine::process(Sample* const* channelBuffers, int numSamples) noe
         if (controls_[(size_t)c].getMode() == ChannelMode::Solo)
             anySolo = true;
 
-    // Detectors and gate states.
+    // Detectors first, so gate states are current for NOM counting.
     for (int c = 0; c < n; ++c) {
         auto& env = processors_[(size_t)c].envelope();
         env.setTimes(attackMs, releaseMs);
@@ -65,7 +64,6 @@ void AutomixerEngine::process(Sample* const* channelBuffers, int numSamples) noe
         env.process(channelBuffers[c], numSamples);
     }
 
-    // Gated NOM per bank: only gated-open Auto/Priority channels count.
     int openCount[kMaxBanks] = {};
     for (int c = 0; c < n; ++c) {
         const ChannelMode mode = controls_[(size_t)c].getMode();
@@ -82,7 +80,6 @@ void AutomixerEngine::process(Sample* const* channelBuffers, int numSamples) noe
         bankAtt[b] = NomCounter::attenuationDb(banks_[(size_t)b].value());
     }
 
-    // Per-channel gain application, then master gains.
     for (int c = 0; c < n; ++c) {
         ChannelContext ctx;
         const int      b     = (int)bankOf_[(size_t)c];

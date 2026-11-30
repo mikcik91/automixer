@@ -81,3 +81,11 @@ target_link_libraries(automixer PRIVATE
     juce::juce_recommended_lto_flags
     juce::juce_recommended_warning_flags
 )
+
+add_subdirectory(src/dsp)
+
+option(AUTOMIXER_BUILD_TESTS "Build headless DSP unit tests" ON)
+if(AUTOMIXER_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+endif()

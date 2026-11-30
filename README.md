@@ -27,19 +27,19 @@ parent/
 
 ```powershell
 # Configure
-cmake -S automixer -B automixer/build -DCMAKE_BUILD_TYPE=Release
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 
 # Build
-cmake --build automixer/build --config Release
+cmake --build build --config Release
 ```
 
 ## Output
 
 | Format  | Path (Windows) |
 |---------|----------------|
-| VST3    | `automixer/build/automixer_artefacts/Release/VST3/Automixer.vst3` |
-| Standalone | `automixer/build/automixer_artefacts/Release/Standalone/Automixer.exe` |
-| AU (macOS) | `automixer/build/automixer_artefacts/Release/AU/Automixer.component` |
+| VST3    | `build/automixer_artefacts/Release/VST3/Automixer.vst3` |
+| Standalone | `build/automixer_artefacts/Release/Standalone/Automixer.exe` |
+| AU (macOS) | `build/automixer_artefacts/Release/AU/Automixer.component` |
 
 ## Headless tests
 
@@ -47,15 +47,15 @@ The DSP core (`src/dsp`) is pure C++20 with no JUCE dependency and ships with
 Catch2 unit tests. They build and run without any JUCE checkout:
 
 ```powershell
-cmake -S automixer -B automixer/build-tests -DAUTOMIXER_BUILD_TESTS=ON
-cmake --build automixer/build-tests --target automixer_dsp_tests --config Release
-ctest --test-dir automixer/build-tests -C Release --output-on-failure
+cmake -S . -B build-tests -DAUTOMIXER_BUILD_TESTS=ON
+cmake --build build-tests --target automixer_dsp_tests --config Release
+ctest --test-dir build-tests -C Release --output-on-failure
 ```
 
 ## Project structure
 
 ```
-automixer/
+automixer/  (repo root)
 ├── CMakeLists.txt
 ├── src/dsp/                         — pure C++20 DSP core (no JUCE, no UI)
 │   ├── DspTypes.h                   — sample type, channel/bank limits, ChannelMode
@@ -66,10 +66,12 @@ automixer/
 │   ├── ChannelProcessor.h           — per-channel trim -> detect -> gain
 │   └── AutomixerEngine.h            — N-channel engine with bank grouping
 ├── tests/                           — Catch2 headless tests (automixer_dsp_tests)
-└── Source/
-    ├── PluginProcessor.h / .cpp     — audio engine (64 in / stereo out)
-    ├── PluginEditor.h / .cpp        — main editor
-    └── Components/
-        ├── SimpleMeter.h / .cpp     — vertical LED level meter
-        └── OutputStereoChannel.h / .cpp — stereo output strip (pre/post FX)
+├── Source/
+│   ├── PluginProcessor.h / .cpp     — audio engine (64 in / stereo out)
+│   ├── PluginEditor.h / .cpp        — main editor
+│   └── Components/
+│       ├── SimpleMeter.h / .cpp     — vertical LED level meter
+│       └── OutputStereoChannel.h / .cpp — stereo output strip (pre/post FX)
+└── archive/
+    └── projucer-2019/               — 2019 Projucer codebase (reference only)
 ```

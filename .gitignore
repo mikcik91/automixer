@@ -1,22 +1,14 @@
+# Build directories
 Build/
 build/
 build-tests/
 build*/
 cmake-build-*/
-*.xcodeproj/xcuserdata/
-*.xcworkspace/xcuserdata/
-DerivedData/
-*.jucer.user
-
-docs/
-
-# Legacy 2019 codebase (reference only; attach specific files explicitly if needed)
-/_legacy/
-
-# Build directories and compiled outputs (Windows / MSVC / CMake)
-/build/
 /out/
 /CMakeFiles/
+DerivedData/
+
+# Compiled outputs (Windows / MSVC / CMake)
 *.obj
 *.pdb
 *.ilk
@@ -32,12 +24,17 @@ docs/
 # IDE and editor caches
 /.vs/
 /.vscode/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
 *.suo
 *.user
 *.userosscache
 *.sln.docstates
 
-# Downloaded dependencies / submodules if placed locally
+# Local-only docs
+/docs/
+
+# Downloaded dependencies if placed locally
 /external/
 /third_party/
 /JUCE/

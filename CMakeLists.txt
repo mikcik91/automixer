@@ -4,8 +4,8 @@ project(automixer VERSION 2.0.0)
 
 # Search for JUCE in several common locations:
 #   1. -DJUCE_DIR=C:/path/to/JUCE cache variable
-#   2. ../JUCE            (JUCE cloned inside the repo root)
-#   3. ../../JUCE         (JUCE cloned next to the repo)
+#   2. ../JUCE            (JUCE cloned next to the repo)
+#   3. ../../JUCE         (JUCE cloned one level further up)
 #   4. $ENV{JUCE_DIR}
 set(_JUCE_CANDIDATES
     "${JUCE_DIR}"

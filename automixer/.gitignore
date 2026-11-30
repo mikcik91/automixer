@@ -1,0 +1,7 @@
+Build/
+build/
+cmake-build-*/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+DerivedData/
+*.jucer.user

@@ -2,6 +2,7 @@
 
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "AutomixerParams.h"
+#include "dsp/AutomixerEngine.h"
 
 class AutomixerAudioProcessor : public juce::AudioProcessor
 {
@@ -35,11 +36,16 @@ public:
     void getStateInformation(juce::MemoryBlock& destData) override;
     void setStateInformation(const void* data, int sizeInBytes) override;
 
-    // Shared state between DSP thread and editor (lock-free atomics)
+    // Shared state between DSP thread and editor (lock-free atomics):
+    // UI thread writes the control fields, audio thread publishes meters.
     std::array<automixer::ChannelState, automixer::kNumChannels> channelStates;
     automixer::GlobalState globalState;
 
 private:
+    void pushControlsToEngine() noexcept;
+    void publishMetersToState(int numSamples) noexcept;
+
+    automixer::dsp::AutomixerEngine engine;
     juce::AudioBuffer<float> mixBuffer; // stereo accumulation
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(AutomixerAudioProcessor)

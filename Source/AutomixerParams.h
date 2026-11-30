@@ -12,7 +12,8 @@ constexpr int kNumChannels = 8;
 struct ChannelState
 {
     std::atomic<float> inputGainDb   { 0.0f };   // input gain knob, dB
-    std::atomic<float> attenuationDb { 0.0f };   // auto attenuation, dB
+    std::atomic<float> manualGainDb  { 0.0f };   // manual-mode fader gain, dB
+    std::atomic<float> attenuationDb { 0.0f };   // [meter] current automix gain, dB
     std::atomic<float> rmsDb         { -100.0f }; // current RMS level, dB
     std::atomic<bool>  muted         { false };
     std::atomic<bool>  solo          { false };

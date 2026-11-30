@@ -37,7 +37,7 @@ InputChannelStrip::InputChannelStrip(int idx, automixer::ChannelState& s)
     attenuationLabel.setColour(juce::Label::textColourId, labelColour);
 
     addAndMakeVisible(attenuationKnob);
-    attenuationKnob.setRange(-60.0, 0.0, 0.1);
+    attenuationKnob.setRange(-60.0, 6.0, 0.1);
     attenuationKnob.setValue(0.0, juce::dontSendNotification);
     attenuationKnob.setSliderStyle(juce::Slider::RotaryVerticalDrag);
     attenuationKnob.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 50, 14);
@@ -46,7 +46,7 @@ InputChannelStrip::InputChannelStrip(int idx, automixer::ChannelState& s)
     attenuationKnob.onValueChange = [this]
     {
         if (state.manualMode.load())
-            state.attenuationDb.store(static_cast<float>(attenuationKnob.getValue()));
+            state.manualGainDb.store(static_cast<float>(attenuationKnob.getValue()));
     };
 
     addAndMakeVisible(meter);

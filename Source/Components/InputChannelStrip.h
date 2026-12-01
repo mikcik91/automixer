@@ -21,18 +21,22 @@ class InputChannelStrip : public juce::Component, public juce::Timer {
     int                      channelIndex;
     automixer::ChannelState& state;
 
-    juce::Label        channelLabel;
-    juce::Label        inputGainLabel;
-    SimpleMeter        meter;
-    juce::Slider       inputGainKnob;
-    juce::Slider       manualGainFader;
-    juce::ToggleButton soloButton{"S"};
-    juce::ToggleButton muteButton{"M"};
-    juce::ToggleButton autoButton{"AUTO"};
-    juce::Label        attenuationLabel;
+    juce::Label          channelLabel;
+    juce::Label          inputGainLabel;
+    SimpleMeter          meter;
+    juce::Slider         inputGainKnob;
+    juce::Slider         manualGainFader;
+    juce::ToggleButton   soloButton{"S"};
+    juce::ToggleButton   muteButton{"M"};
+    juce::ToggleButton   autoButton{"AUTO"};
+    juce::Label          priorityLabel;
+    juce::Slider         priorityKnob;
+    juce::Label          attenuationLabel;
+    juce::Rectangle<int> grBarBounds; // drawn in paint() from attenuationDb
 
     juce::AudioProcessorValueTreeState::SliderAttachment inputGainAttach;
     juce::AudioProcessorValueTreeState::SliderAttachment manualGainAttach;
+    juce::AudioProcessorValueTreeState::SliderAttachment priorityAttach;
     juce::AudioProcessorValueTreeState::ButtonAttachment soloAttach;
     juce::AudioProcessorValueTreeState::ButtonAttachment muteAttach;
     juce::ParameterAttachment                            modeAttach;

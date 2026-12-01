@@ -1,10 +1,13 @@
 #include "InputChannelStrip.h"
 
+#include <cmath>
+
 InputChannelStrip::InputChannelStrip(int idx, juce::AudioProcessorValueTreeState& ats,
                                      automixer::ChannelState& s)
     : channelIndex(idx), state(s),
       inputGainAttach(ats, param::Ids::channelInputGain(idx), inputGainKnob),
       manualGainAttach(ats, param::Ids::channelManualGain(idx), manualGainFader),
+      priorityAttach(ats, param::Ids::channelPriority(idx), priorityKnob),
       soloAttach(ats, param::Ids::channelSolo(idx), soloButton),
       muteAttach(ats, param::Ids::channelMute(idx), muteButton),
       modeAttach(
@@ -37,6 +40,19 @@ InputChannelStrip::InputChannelStrip(int idx, juce::AudioProcessorValueTreeState
     inputGainKnob.setSliderStyle(juce::Slider::RotaryVerticalDrag);
     inputGainKnob.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 50, 14);
     inputGainKnob.setColour(juce::Slider::textBoxTextColourId, labelColour);
+
+    addAndMakeVisible(priorityLabel);
+    priorityLabel.setText("PRIORITY", juce::dontSendNotification);
+    priorityLabel.setJustificationType(juce::Justification::centred);
+    priorityLabel.setFont(smallFont);
+    priorityLabel.setColour(juce::Label::textColourId, labelColour);
+
+    addAndMakeVisible(priorityKnob);
+    priorityKnob.setSliderStyle(juce::Slider::RotaryVerticalDrag);
+    priorityKnob.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 50, 14);
+    priorityKnob.textFromValueFunction = nullptr;
+    priorityKnob.setNumDecimalPlacesToDisplay(1);
+    priorityKnob.setColour(juce::Slider::textBoxTextColourId, labelColour);
 
     addAndMakeVisible(manualGainFader);
     manualGainFader.setSliderStyle(juce::Slider::LinearVertical);
@@ -80,6 +96,16 @@ void InputChannelStrip::paint(juce::Graphics& g) {
     // Active indicator dot
     g.setColour(state.active.load() ? juce::Colour(0xff7ec850) : juce::Colours::darkgrey);
     g.fillEllipse(juce::Rectangle<float>(getWidth() / 2.0f - 4.0f, 20.0f, 8.0f, 8.0f));
+
+    // Gain-reduction bar: full width = 20 dB of attenuation
+    g.setColour(juce::Colour(0xff4a4a4e));
+    g.fillRect(grBarBounds);
+    const float att  = state.attenuationDb.load();
+    const float frac = juce::jlimit(0.0f, 1.0f, -att / 20.0f);
+    if (frac > 0.0f) {
+        g.setColour(juce::Colour(0xff4a9fd4));
+        g.fillRect(grBarBounds.removeFromRight((int)std::lround(grBarBounds.getWidth() * frac)));
+    }
 }
 
 void InputChannelStrip::resized() {
@@ -98,6 +124,11 @@ void InputChannelStrip::resized() {
     muteButton.setBounds(btnRow.removeFromLeft(bw).reduced(1));
 
     autoButton.setBounds(b.removeFromTop(22).reduced(1));
+
+    priorityLabel.setBounds(b.removeFromTop(12));
+    priorityKnob.setBounds(b.removeFromTop(48).reduced(2));
+
+    grBarBounds = b.removeFromBottom(8).reduced(0, 2);
 
     auto      faderArea = b.removeFromTop(b.getHeight() - 18);
     const int faderW    = faderArea.getWidth() / 2;

@@ -63,3 +63,41 @@ class MasterEq {
     std::array<float, 3>  lastGainDb{std::nanf(""), std::nanf(""), std::nanf("")};
     double                sampleRate = 48000.0;
 };
+
+// Stereo master compressor with post make-up gain. juce::dsp::Compressor has
+// no make-up stage, so the gain is applied by a separate Gain processor.
+// Parameter atomics are written from the parameter thread; process() runs on
+// the audio thread.
+class MasterCompressor {
+  public:
+    void prepare(const juce::dsp::ProcessSpec& spec) {
+        compressor.prepare(spec);
+        makeupGain.prepare(spec);
+    }
+
+    void process(juce::dsp::AudioBlock<float> block) {
+        if (bypass.load(std::memory_order_relaxed))
+            return;
+        compressor.setThreshold(thresholdDb->load(std::memory_order_relaxed));
+        compressor.setRatio(ratio->load(std::memory_order_relaxed));
+        compressor.setAttack(attackMs->load(std::memory_order_relaxed));
+        compressor.setRelease(releaseMs->load(std::memory_order_relaxed));
+        compressor.process(juce::dsp::ProcessContextReplacing<float>(block));
+
+        makeupGain.setGainLinear(
+            juce::Decibels::decibelsToGain(makeupDb->load(std::memory_order_relaxed)));
+        makeupGain.process(juce::dsp::ProcessContextReplacing<float>(block));
+    }
+
+    // Assigned once by the processor at construction.
+    std::atomic<float>* thresholdDb = nullptr;
+    std::atomic<float>* ratio       = nullptr;
+    std::atomic<float>* attackMs    = nullptr;
+    std::atomic<float>* releaseMs   = nullptr;
+    std::atomic<float>* makeupDb    = nullptr;
+    std::atomic<bool>   bypass{false};
+
+  private:
+    juce::dsp::Compressor<float> compressor;
+    juce::dsp::Gain<float>       makeupGain;
+};

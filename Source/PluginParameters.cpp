@@ -52,6 +52,21 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout() {
     layout.add(std::make_unique<PFloat>(Ids::eqHigh, "EQ High",
                                         juce::NormalisableRange<float>(-12.0f, 12.0f, 0.1f), 0.0f));
     layout.add(std::make_unique<PBool>(Ids::eqBypass, "EQ Bypass", false));
+    layout.add(std::make_unique<PFloat>(Ids::compThreshold, "Comp Threshold",
+                                        juce::NormalisableRange<float>(-60.0f, 0.0f, 0.1f),
+                                        -24.0f));
+    layout.add(std::make_unique<PFloat>(Ids::compRatio, "Comp Ratio",
+                                        juce::NormalisableRange<float>(1.0f, 20.0f, 0.0f, 0.3f),
+                                        4.0f));
+    layout.add(std::make_unique<PFloat>(Ids::compAttack, "Comp Attack",
+                                        juce::NormalisableRange<float>(0.1f, 100.0f, 0.0f, 0.3f),
+                                        10.0f));
+    layout.add(std::make_unique<PFloat>(Ids::compRelease, "Comp Release",
+                                        juce::NormalisableRange<float>(10.0f, 1000.0f, 0.0f, 0.3f),
+                                        150.0f));
+    layout.add(std::make_unique<PFloat>(Ids::compMakeup, "Comp Makeup",
+                                        juce::NormalisableRange<float>(-12.0f, 24.0f, 0.1f), 0.0f));
+    layout.add(std::make_unique<PBool>(Ids::compBypass, "Comp Bypass", false));
 
     return layout;
 }

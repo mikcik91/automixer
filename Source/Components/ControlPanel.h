@@ -7,8 +7,7 @@
 #include <juce_gui_basics/juce_gui_basics.h>
 
 // Right column: global automixer controls, master section with output
-// meters, and disabled EQ / compressor placeholders (master FX DSP is not
-// implemented yet).
+// meters, EQ, and compressor panels.
 class ControlPanel : public juce::Component, public juce::Timer {
   public:
     ControlPanel(juce::AudioProcessorValueTreeState& apvts, automixer::GlobalState& state);
@@ -50,7 +49,7 @@ class ControlPanel : public juce::Component, public juce::Timer {
     juce::AudioProcessorValueTreeState::SliderAttachment masterPreAttach;
     juce::AudioProcessorValueTreeState::SliderAttachment masterPostAttach;
 
-    // Disabled FX placeholders
+    // FX controls (placeholders remain disabled in the constructor)
     juce::ToggleButton eqBypass{"BYPASS"};
     juce::Slider       eqLowKnob, eqMidKnob, eqHighKnob;
     juce::Label        eqLowLabel, eqMidLabel, eqHighLabel;
@@ -58,11 +57,15 @@ class ControlPanel : public juce::Component, public juce::Timer {
     juce::Slider       compThresholdKnob, compRatioKnob, compMakeupKnob;
     juce::Label        compThresholdLabel, compRatioLabel, compMakeupLabel;
 
-    // EQ attachments must come after the EQ controls they reference.
+    // Attachments must come after the controls they reference.
     juce::AudioProcessorValueTreeState::SliderAttachment eqLowAttach;
     juce::AudioProcessorValueTreeState::SliderAttachment eqMidAttach;
     juce::AudioProcessorValueTreeState::SliderAttachment eqHighAttach;
     juce::AudioProcessorValueTreeState::ButtonAttachment eqBypassAttach;
+    juce::AudioProcessorValueTreeState::SliderAttachment compThresholdAttach;
+    juce::AudioProcessorValueTreeState::SliderAttachment compRatioAttach;
+    juce::AudioProcessorValueTreeState::SliderAttachment compMakeupAttach;
+    juce::AudioProcessorValueTreeState::ButtonAttachment compBypassAttach;
 
     // Section rectangles computed in resized(); paint() draws headers/borders
     // from these so text and layout always align.

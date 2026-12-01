@@ -58,6 +58,12 @@ class ControlPanel : public juce::Component, public juce::Timer {
     juce::Slider       compThresholdKnob, compRatioKnob, compMakeupKnob;
     juce::Label        compThresholdLabel, compRatioLabel, compMakeupLabel;
 
+    // EQ attachments must come after the EQ controls they reference.
+    juce::AudioProcessorValueTreeState::SliderAttachment eqLowAttach;
+    juce::AudioProcessorValueTreeState::SliderAttachment eqMidAttach;
+    juce::AudioProcessorValueTreeState::SliderAttachment eqHighAttach;
+    juce::AudioProcessorValueTreeState::ButtonAttachment eqBypassAttach;
+
     // Section rectangles computed in resized(); paint() draws headers/borders
     // from these so text and layout always align.
     juce::Rectangle<int> masterSection, eqSection, compSection;

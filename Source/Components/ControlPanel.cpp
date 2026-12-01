@@ -29,7 +29,11 @@ ControlPanel::ControlPanel(juce::AudioProcessorValueTreeState& ats, automixer::G
       maxNOMAttach(ats, param::Ids::maxNOM, maxNOMKnob),
       algorithmAttach(ats, param::Ids::algorithm, algorithmToggle),
       masterPreAttach(ats, param::Ids::masterPre, masterPreKnob),
-      masterPostAttach(ats, param::Ids::masterPost, masterPostKnob) {
+      masterPostAttach(ats, param::Ids::masterPost, masterPostKnob),
+      eqLowAttach(ats, param::Ids::eqLow, eqLowKnob),
+      eqMidAttach(ats, param::Ids::eqMid, eqMidKnob),
+      eqHighAttach(ats, param::Ids::eqHigh, eqHighKnob),
+      eqBypassAttach(ats, param::Ids::eqBypass, eqBypass) {
     algorithmParam = ats.getRawParameterValue(param::Ids::algorithm);
     addAndMakeVisible(algorithmToggle);
     algorithmToggle.setColour(juce::ToggleButton::textColourId, juce::Colours::lightgrey);
@@ -65,12 +69,12 @@ ControlPanel::ControlPanel(juce::AudioProcessorValueTreeState& ats, automixer::G
 
     for (auto* toggle : {&masterBypass, &eqBypass, &compBypass}) {
         addAndMakeVisible(*toggle);
-        toggle->setEnabled(false);
         toggle->setColour(juce::ToggleButton::textColourId, juce::Colours::lightgrey);
     }
+    masterBypass.setEnabled(false);
+    compBypass.setEnabled(false);
 
-    for (auto* knob :
-         {&eqLowKnob, &eqMidKnob, &eqHighKnob, &compThresholdKnob, &compRatioKnob, &compMakeupKnob})
+    for (auto* knob : {&compThresholdKnob, &compRatioKnob, &compMakeupKnob})
         knob->setEnabled(false);
 
     makeLabel(eqLowLabel, "Low", 10.0f);

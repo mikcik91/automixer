@@ -1,6 +1,7 @@
 #pragma once
 
 #include "AutomixerParams.h"
+#include "MasterFx.h"
 #include "PluginParameters.h"
 #include "dsp/AutomixerEngine.h"
 #include <juce_audio_processors/juce_audio_processors.h>
@@ -45,7 +46,7 @@ class AutomixerAudioProcessor : public juce::AudioProcessor {
   private:
     void syncParametersToState() noexcept;
     void pushControlsToEngine() noexcept;
-    void publishMetersToState(int numSamples) noexcept;
+    void publishMetersToState() noexcept;
 
     // Raw parameter pointers cached at construction; reading them on the
     // audio thread is a lock-free atomic load.
@@ -63,8 +64,13 @@ class AutomixerAudioProcessor : public juce::AudioProcessor {
     std::atomic<float>*                                      pAlgorithm  = nullptr;
     std::atomic<float>*                                      pMasterPre  = nullptr;
     std::atomic<float>*                                      pMasterPost = nullptr;
+    std::atomic<float>*                                      pEqLow      = nullptr;
+    std::atomic<float>*                                      pEqMid      = nullptr;
+    std::atomic<float>*                                      pEqHigh     = nullptr;
+    std::atomic<float>*                                      pEqBypass   = nullptr;
 
     automixer::dsp::AutomixerEngine engine;
+    MasterEq                        masterEq;
     juce::AudioBuffer<float>        mixBuffer; // stereo accumulation
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(AutomixerAudioProcessor)

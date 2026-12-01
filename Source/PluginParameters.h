@@ -37,6 +37,10 @@ struct Ids {
     static constexpr const char* masterPre  = "masterPre";
     static constexpr const char* masterPost = "masterPost";
     static constexpr const char* algorithm  = "algorithm";
+    static constexpr const char* eqLow      = "eqLow";
+    static constexpr const char* eqMid      = "eqMid";
+    static constexpr const char* eqHigh     = "eqHigh";
+    static constexpr const char* eqBypass   = "eqBypass";
 };
 
 } // namespace param

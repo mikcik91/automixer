@@ -38,6 +38,9 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout() {
                                         juce::NormalisableRange<float>(1.0f, 200.0f, 0.0f, 0.3f),
                                         30.0f));
     layout.add(std::make_unique<juce::AudioParameterInt>(Ids::maxNOM, "Max NOM", 1, 8, 4));
+    // Index 0 = Gated NOM, 1 = Dugan Gain-Sharing (toggle-checked = Dugan).
+    layout.add(std::make_unique<PChoice>(Ids::algorithm, "Algorithm",
+                                         juce::StringArray{"Gated NOM", "Dugan Gain-Sharing"}, 1));
     layout.add(std::make_unique<PFloat>(Ids::masterPre, "Master Pre",
                                         juce::NormalisableRange<float>(-60.0f, 18.0f, 0.1f), 0.0f));
     layout.add(std::make_unique<PFloat>(Ids::masterPost, "Master Post",

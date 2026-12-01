@@ -80,11 +80,39 @@ void AutomixerEngine::process(Sample* const* channelBuffers, int numSamples) noe
         bankAtt[b] = NomCounter::attenuationDb(banks_[(size_t)b].value());
     }
 
+    // GainSharing: per-bank proportional targets from the smoothed
+    // envelopes of gated-open channels; priority weighting scales a
+    // channel's share. Closed channels fall through to the gate path
+    // (ramp to unity), keeping the silent-system gain at unity.
+    const bool proportional      = globals_.getAlgorithm() == Algorithm::GainSharing;
+    float      envSum[kMaxBanks] = {};
+    float      envWeight[kMaxChannels];
+    for (int c = 0; c < n; ++c) {
+        const ChannelMode mode = controls_[(size_t)c].getMode();
+        const int         b    = (int)bankOf_[(size_t)c];
+        float             w    = 0.0f;
+        if (proportional && b != kNoBank &&
+            (mode == ChannelMode::Auto || mode == ChannelMode::Priority) &&
+            processors_[(size_t)c].envelope().isOpen()) {
+            w = dbToGain(processors_[(size_t)c].envelope().rmsDb());
+            if (mode == ChannelMode::Priority)
+                w *= dbToGain(controls_[(size_t)c].priorityGainDb.load(std::memory_order_relaxed));
+        }
+        envWeight[c] = w;
+        if (b != kNoBank)
+            envSum[b] += w;
+    }
+
     for (int c = 0; c < n; ++c) {
         ChannelContext ctx;
         const int      b     = (int)bankOf_[(size_t)c];
         ctx.nomAttenuationDb = (b == kNoBank) ? 0.0f : bankAtt[b];
         ctx.anySoloActive    = anySolo;
+        if (proportional && envWeight[c] > 0.0f && b != kNoBank) {
+            const float share       = envSum[b] > 1e-9f ? envWeight[c] / envSum[b] : 1.0f;
+            ctx.proportionalGainDb  = std::max(kSilenceDb, gainToDb(share));
+            ctx.useProportionalGain = true;
+        }
 
         Sample* buf = channelBuffers[c];
         processors_[(size_t)c].process(buf, numSamples, controls_[(size_t)c], ctx);

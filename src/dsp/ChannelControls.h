@@ -33,6 +33,16 @@ struct GlobalControls {
     std::atomic<float> masterPreDb{0.0f};
     std::atomic<float> masterPostDb{0.0f};
     std::atomic<int>   maxNOM{4};
+
+    std::atomic<std::uint8_t> algorithm{static_cast<std::uint8_t>(Algorithm::GainSharing)};
+
+    void setAlgorithm(Algorithm a) noexcept {
+        algorithm.store(static_cast<std::uint8_t>(a), std::memory_order_relaxed);
+    }
+
+    Algorithm getAlgorithm() const noexcept {
+        return static_cast<Algorithm>(algorithm.load(std::memory_order_relaxed));
+    }
 };
 
 static_assert(std::atomic<float>::is_always_lock_free);

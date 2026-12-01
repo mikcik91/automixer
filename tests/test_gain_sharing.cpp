@@ -11,6 +11,7 @@ TEST_CASE("N open channels share -10log10(N)", "[sharing]") {
     for (const int nOpen : {2, 3, 4}) {
         AutomixerEngine engine;
         engine.prepare(4, kRate);
+        engine.globalControls().setAlgorithm(Algorithm::GatedNOM);
 
         Sample      storage[4][kBlock];
         Sample*     bufs[] = {storage[0], storage[1], storage[2], storage[3]};
@@ -28,6 +29,7 @@ TEST_CASE("N open channels share -10log10(N)", "[sharing]") {
 TEST_CASE("all open channels receive the same gain", "[sharing]") {
     AutomixerEngine engine;
     engine.prepare(4, kRate);
+    engine.globalControls().setAlgorithm(Algorithm::GatedNOM);
 
     Sample      storage[4][kBlock];
     Sample*     bufs[] = {storage[0], storage[1], storage[2], storage[3]};
@@ -42,6 +44,7 @@ TEST_CASE("all open channels receive the same gain", "[sharing]") {
 TEST_CASE("Max NOM clamps the shared attenuation", "[sharing]") {
     AutomixerEngine engine;
     engine.prepare(4, kRate);
+    engine.globalControls().setAlgorithm(Algorithm::GatedNOM);
     engine.globalControls().maxNOM.store(2);
 
     Sample      storage[4][kBlock];
@@ -59,6 +62,7 @@ TEST_CASE("Max NOM clamps the shared attenuation", "[sharing]") {
 TEST_CASE("gated-closed channel ramps to unity while others attenuate", "[sharing]") {
     AutomixerEngine engine;
     engine.prepare(2, kRate);
+    engine.globalControls().setAlgorithm(Algorithm::GatedNOM);
 
     Sample      storage[2][kBlock];
     Sample*     bufs[] = {storage[0], storage[1]};
@@ -74,6 +78,7 @@ TEST_CASE("gated-closed channel ramps to unity while others attenuate", "[sharin
 TEST_CASE("banks keep independent NOM and attenuation", "[sharing]") {
     AutomixerEngine engine;
     engine.prepare(4, kRate);
+    engine.globalControls().setAlgorithm(Algorithm::GatedNOM);
     engine.setBank(0, 0);
     engine.setBank(1, 0);
     engine.setBank(2, 1);
@@ -96,6 +101,7 @@ TEST_CASE("banks keep independent NOM and attenuation", "[sharing]") {
 TEST_CASE("kNoBank channel bypasses gain sharing", "[sharing]") {
     AutomixerEngine engine;
     engine.prepare(2, kRate);
+    engine.globalControls().setAlgorithm(Algorithm::GatedNOM);
     engine.setBank(1, kNoBank);
 
     Sample      storage[2][kBlock];
@@ -112,6 +118,7 @@ TEST_CASE("kNoBank channel bypasses gain sharing", "[sharing]") {
 TEST_CASE("gain ramps smoothly toward the target, no jumps", "[sharing]") {
     AutomixerEngine engine;
     engine.prepare(2, kRate);
+    engine.globalControls().setAlgorithm(Algorithm::GatedNOM);
 
     Sample      storage[2][kBlock];
     Sample*     bufs[] = {storage[0], storage[1]};
@@ -130,4 +137,79 @@ TEST_CASE("gain ramps smoothly toward the target, no jumps", "[sharing]") {
         previous = g;
     }
     REQUIRE(previous == Catch::Approx(target).margin(0.05f));
+}
+
+TEST_CASE("proportional sharing: equal speakers split the gain, sum stays unity",
+          "[sharing][dugan]") {
+    AutomixerEngine engine;
+    engine.prepare(2, kRate);
+
+    Sample      storage[2][kBlock];
+    Sample*     bufs[] = {storage[0], storage[1]};
+    const float amps[] = {0.5f, 0.5f};
+
+    run(engine, bufs, 200, amps);
+
+    const float expected = 20.0f * std::log10(1.0f / 2.0f); // -6.02 dB each
+    CHECK(engine.gainDb(0) == Catch::Approx(expected).margin(0.05f));
+    CHECK(engine.gainDb(1) == Catch::Approx(expected).margin(0.05f));
+
+    // Two identical sines at half gain reassemble the input exactly.
+    double acc = 0.0;
+    for (int i = 0; i < kBlock; ++i) {
+        const float s = storage[0][i] + storage[1][i];
+        acc += (double)s * s;
+    }
+    const float sumRms = (float)std::sqrt(acc / kBlock);
+    CHECK(sumRms == Catch::Approx(0.5f * std::sqrt(0.5f)).margin(0.02f));
+}
+
+TEST_CASE("proportional sharing: lone speaker passes at unity", "[sharing][dugan]") {
+    AutomixerEngine engine;
+    engine.prepare(2, kRate);
+
+    Sample      storage[2][kBlock];
+    Sample*     bufs[] = {storage[0], storage[1]};
+    const float amps[] = {0.5f, 0.0f};
+
+    run(engine, bufs, 200, amps);
+
+    CHECK(engine.gainDb(0) == Catch::Approx(0.0f).margin(0.05f));
+}
+
+TEST_CASE("proportional sharing: priority weighting shifts the split, sum stays unity",
+          "[sharing][dugan]") {
+    AutomixerEngine engine;
+    engine.prepare(2, kRate);
+    engine.channelControls(0).setMode(ChannelMode::Priority);
+    engine.channelControls(0).priorityGainDb.store(6.0206f); // envelope weight x2
+
+    Sample      storage[2][kBlock];
+    Sample*     bufs[] = {storage[0], storage[1]};
+    const float amps[] = {0.5f, 0.5f};
+
+    run(engine, bufs, 200, amps);
+
+    CHECK(engine.gainDb(0) == Catch::Approx(20.0f * std::log10(2.0f / 3.0f)).margin(0.05f));
+    CHECK(engine.gainDb(1) == Catch::Approx(20.0f * std::log10(1.0f / 3.0f)).margin(0.05f));
+
+    const float sumGain =
+        std::pow(10.0f, engine.gainDb(0) / 20.0f) + std::pow(10.0f, engine.gainDb(1) / 20.0f);
+    CHECK(sumGain == Catch::Approx(1.0f).margin(0.01f));
+}
+
+TEST_CASE("gated NOM mode keeps -10log10(N) attenuation when selected", "[sharing][nom]") {
+    AutomixerEngine engine;
+    engine.prepare(2, kRate);
+    engine.globalControls().setAlgorithm(Algorithm::GatedNOM);
+
+    Sample      storage[2][kBlock];
+    Sample*     bufs[] = {storage[0], storage[1]};
+    const float amps[] = {0.5f, 0.5f};
+
+    run(engine, bufs, 200, amps);
+
+    CHECK(engine.nom(0) == 2);
+    CHECK(engine.gainDb(0) == Catch::Approx(-10.0f * std::log10(2.0f)).margin(0.05f));
+    CHECK(engine.gainDb(1) == Catch::Approx(-10.0f * std::log10(2.0f)).margin(0.05f));
 }

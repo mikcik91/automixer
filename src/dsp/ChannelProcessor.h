@@ -9,6 +9,11 @@ namespace automixer::dsp {
 struct ChannelContext {
     float nomAttenuationDb = 0.0f; // shared attenuation of this channel's bank
     bool  anySoloActive    = false;
+
+    // GainSharing algorithm: engine-computed proportional target for
+    // Auto/Priority channels (priority weighting already applied).
+    bool  useProportionalGain = false;
+    float proportionalGainDb  = 0.0f;
 };
 
 // One input channel: trim -> detector -> Dugan gain, in place. The engine

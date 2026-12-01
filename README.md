@@ -7,6 +7,19 @@ AudioProcessor is wired to the engine via APVTS parameters and a three-panel
 editor (bank overview, channel strips, global/master controls). Master EQ,
 compressor, and preset manager are placeholders.
 
+## Automixer algorithms
+
+The engine ships two selectable mixing algorithms (toggle in the Global
+Automixer Controls panel):
+
+- **Dugan Gain-Sharing** (default) — classic proportional sharing: each open
+  channel's gain is its envelope's share of the bank envelope sum, keeping the
+  summed output at unity no matter how many speakers are active. The per-channel
+  Priority trim weights a channel's share.
+- **Gated NOM** — gate-driven: open microphones share -10log10(NOM)
+  attenuation with a configurable Max NOM ceiling; closed microphones ramp to
+  unity.
+
 ## Prerequisites
 
 - **CMake** >= 3.22

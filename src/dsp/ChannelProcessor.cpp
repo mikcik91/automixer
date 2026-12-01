@@ -49,15 +49,21 @@ bool ChannelProcessor::process(Sample* samples, int numSamples, const ChannelCon
         break;
 
     case ChannelMode::Priority:
-        targetDb = envelope_.isOpen()
-                       ? std::min(0.0f, context.nomAttenuationDb +
-                                            controls.priorityGainDb.load(std::memory_order_relaxed))
-                       : 0.0f;
+        if (context.useProportionalGain)
+            targetDb = context.proportionalGainDb;
+        else
+            targetDb =
+                envelope_.isOpen()
+                    ? std::min(0.0f, context.nomAttenuationDb +
+                                         controls.priorityGainDb.load(std::memory_order_relaxed))
+                    : 0.0f;
         break;
 
     case ChannelMode::Auto:
     default:
-        targetDb = envelope_.isOpen() ? context.nomAttenuationDb : 0.0f;
+        targetDb = context.useProportionalGain
+                       ? context.proportionalGainDb
+                       : (envelope_.isOpen() ? context.nomAttenuationDb : 0.0f);
         break;
     }
 

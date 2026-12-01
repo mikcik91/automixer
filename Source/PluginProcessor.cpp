@@ -22,6 +22,7 @@ AutomixerAudioProcessor::AutomixerAudioProcessor()
     pRelease    = apvts.getRawParameterValue(param::Ids::release);
     pGainRamp   = apvts.getRawParameterValue(param::Ids::gainRamp);
     pMaxNOM     = apvts.getRawParameterValue(param::Ids::maxNOM);
+    pAlgorithm  = apvts.getRawParameterValue(param::Ids::algorithm);
     pMasterPre  = apvts.getRawParameterValue(param::Ids::masterPre);
     pMasterPost = apvts.getRawParameterValue(param::Ids::masterPost);
 }
@@ -134,6 +135,9 @@ void AutomixerAudioProcessor::pushControlsToEngine() noexcept {
     gc.releaseMs.store(pRelease->load(std::memory_order_relaxed), std::memory_order_relaxed);
     gc.gainRampMs.store(pGainRamp->load(std::memory_order_relaxed), std::memory_order_relaxed);
     gc.maxNOM.store(globalState.maxNOM.load(std::memory_order_relaxed), std::memory_order_relaxed);
+    gc.setAlgorithm(pAlgorithm->load(std::memory_order_relaxed) > 0.5f
+                        ? automixer::dsp::Algorithm::GainSharing
+                        : automixer::dsp::Algorithm::GatedNOM);
     gc.masterPreDb.store(globalState.masterPreDb.load(std::memory_order_relaxed),
                          std::memory_order_relaxed);
     gc.masterPostDb.store(globalState.masterPostDb.load(std::memory_order_relaxed),

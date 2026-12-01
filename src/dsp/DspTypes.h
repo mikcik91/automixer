@@ -35,4 +35,11 @@ enum class ChannelMode : std::uint8_t {
              // attenuation (clamped at 0 dB)
 };
 
+enum class Algorithm : std::uint8_t {
+    GainSharing, // classic Dugan: per-channel gain = weighted envelope /
+                 // bank envelope sum; constant unity system gain
+    GatedNOM     // gated-open channels share -10log10(max(1, NOM)),
+                 // gated-closed channels ramp to unity
+};
+
 } // namespace automixer::dsp

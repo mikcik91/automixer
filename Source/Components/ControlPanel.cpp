@@ -27,11 +27,11 @@ ControlPanel::ControlPanel(juce::AudioProcessorValueTreeState& ats, automixer::G
       attackAttach(ats, param::Ids::attack, attackKnob),
       releaseAttach(ats, param::Ids::release, releaseKnob),
       maxNOMAttach(ats, param::Ids::maxNOM, maxNOMKnob),
+      algorithmAttach(ats, param::Ids::algorithm, algorithmToggle),
       masterPreAttach(ats, param::Ids::masterPre, masterPreKnob),
       masterPostAttach(ats, param::Ids::masterPost, masterPostKnob) {
+    algorithmParam = ats.getRawParameterValue(param::Ids::algorithm);
     addAndMakeVisible(algorithmToggle);
-    algorithmToggle.setToggleState(true, juce::dontSendNotification);
-    algorithmToggle.setEnabled(false);
     algorithmToggle.setColour(juce::ToggleButton::textColourId, juce::Colours::lightgrey);
 
     for (auto* knob : {&thresholdKnob, &attackKnob, &releaseKnob, &maxNOMKnob, &masterPreKnob,
@@ -190,6 +190,9 @@ void ControlPanel::resized() {
 }
 
 void ControlPanel::timerCallback() {
+    const bool dugan = algorithmParam->load(std::memory_order_relaxed) > 0.5f;
+    algorithmToggle.setButtonText(dugan ? "DUGAN GAIN-SHARING" : "GATED NOM");
+
     nomValue.setText(juce::String(state.currentNOM.load()) + " open", juce::dontSendNotification);
 
     const float totalDb = state.masterPreDb.load() + state.masterPostDb.load();

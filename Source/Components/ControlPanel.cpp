@@ -15,7 +15,9 @@ juce::Label* makeLabel(juce::Label& lbl, const juce::String& text, float fontSiz
 
 void setupKnob(juce::Slider& knob) {
     knob.setSliderStyle(juce::Slider::RotaryVerticalDrag);
-    knob.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 50, 14);
+    knob.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 70, 14);
+    knob.textFromValueFunction = nullptr;
+    knob.setNumDecimalPlacesToDisplay(1);
     knob.setColour(juce::Slider::textBoxTextColourId, juce::Colours::lightgrey);
 }
 } // namespace
@@ -38,6 +40,7 @@ ControlPanel::ControlPanel(juce::AudioProcessorValueTreeState& ats, automixer::G
         setupKnob(*knob);
         addAndMakeVisible(*knob);
     }
+    maxNOMKnob.setNumDecimalPlacesToDisplay(0);
 
     for (auto* lbl : {&thresholdLabel, &attackLabel, &releaseLabel, &maxNOMLabel, &nomLabel,
                       &systemGainLabel, &masterPreLabel, &masterPostLabel, &eqLowLabel, &eqMidLabel,
@@ -97,17 +100,22 @@ void ControlPanel::paint(juce::Graphics& g) {
 
     g.setColour(juce::Colour(0xff4a4a4e));
     g.drawRect(getLocalBounds().toFloat(), 1.0f);
-    g.drawRect(juce::Rectangle<float>(4.0f, 148.0f, getWidth() - 8.0f, 96.0f), 1.0f);
-    g.drawRect(juce::Rectangle<float>(4.0f, 250.0f, getWidth() - 8.0f, 96.0f), 1.0f);
 
     g.setColour(juce::Colours::white);
-    g.setFont(juce::Font(juce::FontOptions{12.0f}.withStyle("Bold")));
-    g.drawText("MASTER & FX", juce::Rectangle<int>(0, 150, getWidth(), 18),
+    g.setFont(juce::Font(juce::FontOptions{13.0f}.withStyle("Bold")));
+    g.drawText("GLOBAL AUTOMIXER CONTROLS", juce::Rectangle<int>(0, 0, getWidth(), 22),
                juce::Justification::centred);
-    g.drawText("3-BAND EQ", juce::Rectangle<int>(0, 252, getWidth(), 18),
-               juce::Justification::centred);
-    g.drawText("MASTER COMPRESSOR", juce::Rectangle<int>(0, 350, getWidth(), 18),
-               juce::Justification::centred);
+
+    auto section = [&g](const juce::Rectangle<int>& r, const juce::String& text) {
+        g.setColour(juce::Colour(0xff4a4a4e));
+        g.drawRect(r.toFloat(), 1.0f);
+        g.setColour(juce::Colours::white);
+        g.setFont(juce::Font(juce::FontOptions{12.0f}.withStyle("Bold")));
+        g.drawText(text, r.withHeight(22), juce::Justification::centred);
+    };
+    section(masterSection, "MASTER & FX");
+    section(eqSection, "3-BAND EQ");
+    section(compSection, "MASTER COMPRESSOR");
 }
 
 void ControlPanel::resized() {
@@ -138,8 +146,8 @@ void ControlPanel::resized() {
     systemGainLabel.setBounds(readouts.removeFromLeft(rw / 2));
     systemGainValue.setBounds(readouts);
 
-    b.removeFromTop(30); // MASTER & FX header
-    auto      masterArea = row(84);
+    masterSection        = row(114);
+    auto      masterArea = masterSection.withTrimmedTop(30);
     auto      meters     = masterArea.removeFromLeft(masterArea.getWidth() / 3);
     const int mh         = meters.getHeight() / 2;
     outMeterL.setBounds(meters.removeFromTop(mh).reduced(2));
@@ -154,8 +162,8 @@ void ControlPanel::resized() {
     masterCell(masterPostLabel, masterPostKnob);
     masterBypass.setBounds(masterArea.reduced(1));
 
-    b.removeFromTop(30); // EQ header
-    auto eqArea = row(84);
+    eqSection   = row(114);
+    auto eqArea = eqSection.withTrimmedTop(30);
     eqBypass.setBounds(eqArea.removeFromLeft(eqArea.getWidth() / 4).reduced(1));
     const int kw3    = eqArea.getWidth() / 3;
     auto      eqCell = [&](juce::Label& lbl, juce::Slider& k) {
@@ -167,8 +175,8 @@ void ControlPanel::resized() {
     eqCell(eqMidLabel, eqMidKnob);
     eqCell(eqHighLabel, eqHighKnob);
 
-    b.removeFromTop(28); // compressor header
-    auto compArea = b.removeFromTop(84);
+    compSection   = row(112);
+    auto compArea = compSection.withTrimmedTop(28);
     compBypass.setBounds(compArea.removeFromLeft(compArea.getWidth() / 4).reduced(1));
     const int kw4      = compArea.getWidth() / 3;
     auto      compCell = [&](juce::Label& lbl, juce::Slider& k) {

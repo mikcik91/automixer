@@ -55,5 +55,9 @@ class ControlPanel : public juce::Component, public juce::Timer {
     juce::Slider       compThresholdKnob, compRatioKnob, compMakeupKnob;
     juce::Label        compThresholdLabel, compRatioLabel, compMakeupLabel;
 
+    // Section rectangles computed in resized(); paint() draws headers/borders
+    // from these so text and layout always align.
+    juce::Rectangle<int> masterSection, eqSection, compSection;
+
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ControlPanel)
 };

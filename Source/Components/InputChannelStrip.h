@@ -26,8 +26,8 @@ class InputChannelStrip : public juce::Component, public juce::Timer {
     SimpleMeter        meter;
     juce::Slider       inputGainKnob;
     juce::Slider       manualGainFader;
-    juce::ToggleButton soloButton{"SOLO"};
-    juce::ToggleButton muteButton{"MUTE"};
+    juce::ToggleButton soloButton{"S"};
+    juce::ToggleButton muteButton{"M"};
     juce::ToggleButton autoButton{"AUTO"};
     juce::Label        attenuationLabel;
 

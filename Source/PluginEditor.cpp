@@ -43,7 +43,7 @@ AutomixerAudioProcessorEditor::AutomixerAudioProcessorEditor(AutomixerAudioProce
     versionLabel.setColour(juce::Label::textColourId, juce::Colours::lightgrey);
     addAndMakeVisible(versionLabel);
 
-    setSize(1400, 760);
+    setSize(1400, 700);
     setResizable(true, true);
 }
 
@@ -68,18 +68,10 @@ void AutomixerAudioProcessorEditor::resized() {
 
     b.reduce(0, 4);
 
-    juce::FlexBox main;
-    main.flexDirection = juce::FlexBox::Direction::row;
-    main.items.add(juce::FlexItem(bankOverview).withFlex(0.0f).withMinWidth(190.0f));
-    main.items.add(juce::FlexItem().withFlex(0.05f));
+    bankOverview.setBounds(b.removeFromLeft(210));
+    controlPanel.setBounds(b.removeFromRight(330));
 
-    juce::FlexBox stripsRow;
-    stripsRow.flexDirection = juce::FlexBox::Direction::row;
-    for (auto& strip : strips)
-        stripsRow.items.add(juce::FlexItem(*strip).withFlex(1.0f));
-    main.items.add(juce::FlexItem(stripsRow).withFlex(1.0f));
-    main.items.add(juce::FlexItem().withFlex(0.05f));
-    main.items.add(juce::FlexItem(controlPanel).withFlex(0.0f).withMinWidth(300.0f));
-
-    main.performLayout(b);
+    const int stripW = b.getWidth() / automixer::kNumChannels;
+    for (int i = 0; i < automixer::kNumChannels; ++i)
+        strips[(size_t)i]->setBounds(b.removeFromLeft(stripW).reduced(2));
 }

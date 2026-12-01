@@ -89,6 +89,7 @@ TEST_CASE("manual mode holds its trim and stays out of NOM", "[states]") {
 TEST_CASE("solo silences all other channels and is released cleanly", "[states]") {
     AutomixerEngine engine;
     engine.prepare(3, kRate);
+    engine.globalControls().setAlgorithm(Algorithm::GatedNOM);
 
     Sample      storage[3][kBlock];
     Sample*     bufs[] = {storage[0], storage[1], storage[2]};
@@ -116,6 +117,7 @@ TEST_CASE("solo silences all other channels and is released cleanly", "[states]"
 TEST_CASE("priority channel gets relief from the shared attenuation", "[states]") {
     AutomixerEngine engine;
     engine.prepare(3, kRate);
+    engine.globalControls().setAlgorithm(Algorithm::GatedNOM);
     engine.channelControls(0).setMode(ChannelMode::Priority);
     engine.channelControls(0).priorityGainDb.store(6.0206f);
 
@@ -136,6 +138,7 @@ TEST_CASE("priority channel gets relief from the shared attenuation", "[states]"
 TEST_CASE("partial priority relief lands between shared and unity", "[states]") {
     AutomixerEngine engine;
     engine.prepare(2, kRate);
+    engine.globalControls().setAlgorithm(Algorithm::GatedNOM);
     engine.channelControls(0).setMode(ChannelMode::Priority);
     engine.channelControls(0).priorityGainDb.store(1.0f);
 

@@ -97,6 +97,7 @@ TEST_CASE("pure NaN input decays to silence, no stuck gate", "[nan-inf]") {
 TEST_CASE("NOM=0 (nothing open) passes unity, no attenuation kick", "[nan-inf]") {
     AutomixerEngine engine;
     engine.prepare(3, kRate);
+    engine.globalControls().setAlgorithm(Algorithm::GatedNOM);
 
     Sample      buf0[kBlock], buf1[kBlock], buf2[kBlock];
     Sample*     bufs[] = {buf0, buf1, buf2};

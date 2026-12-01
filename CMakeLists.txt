@@ -89,6 +89,11 @@ target_link_libraries(automixer PRIVATE
 
 add_subdirectory(src/dsp)
 
+option(AUTOMIXER_BUILD_CLI "Build the headless automixer-cli WAV processor" ON)
+if(AUTOMIXER_BUILD_CLI)
+    add_subdirectory(src/cli)
+endif()
+
 option(AUTOMIXER_BUILD_TESTS "Build headless DSP unit tests" ON)
 if(AUTOMIXER_BUILD_TESTS)
     enable_testing()

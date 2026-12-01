@@ -28,3 +28,15 @@ jobs:
         with:
           name: Automixer-vst3
           path: build/automixer_artefacts/Release/VST3/
+
+      - name: Upload standalone app artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Automixer-standalone
+          path: build/automixer_artefacts/Release/Standalone/Automixer.exe
+
+      - name: Upload CLI artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: automixer-cli
+          path: build/src/cli/Release/automixer-cli.exe

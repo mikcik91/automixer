@@ -60,6 +60,7 @@ class AutomixerAudioProcessor : public juce::AudioProcessor {
     std::atomic<float>*                                      pRelease    = nullptr;
     std::atomic<float>*                                      pGainRamp   = nullptr;
     std::atomic<float>*                                      pMaxNOM     = nullptr;
+    std::atomic<float>*                                      pAlgorithm  = nullptr;
     std::atomic<float>*                                      pMasterPre  = nullptr;
     std::atomic<float>*                                      pMasterPost = nullptr;
 

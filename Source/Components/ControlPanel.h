@@ -23,7 +23,7 @@ class ControlPanel : public juce::Component, public juce::Timer {
     automixer::GlobalState& state;
 
     // Global automixer controls
-    juce::ToggleButton algorithmToggle{"DUGAN GAIN-SHARING"}; // placeholder
+    juce::ToggleButton algorithmToggle{"DUGAN GAIN-SHARING"};
     juce::Slider       thresholdKnob;
     juce::Slider       attackKnob;
     juce::Slider       releaseKnob;
@@ -35,6 +35,9 @@ class ControlPanel : public juce::Component, public juce::Timer {
     juce::AudioProcessorValueTreeState::SliderAttachment attackAttach;
     juce::AudioProcessorValueTreeState::SliderAttachment releaseAttach;
     juce::AudioProcessorValueTreeState::SliderAttachment maxNOMAttach;
+    juce::AudioProcessorValueTreeState::ButtonAttachment algorithmAttach;
+
+    std::atomic<float>* algorithmParam = nullptr; // polled in timerCallback for the label
 
     // Master section
     SimpleMeter        outMeterL;

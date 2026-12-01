@@ -36,6 +36,7 @@ struct Ids {
     static constexpr const char* maxNOM     = "maxNOM";
     static constexpr const char* masterPre  = "masterPre";
     static constexpr const char* masterPost = "masterPost";
+    static constexpr const char* algorithm  = "algorithm";
 };
 
 } // namespace param

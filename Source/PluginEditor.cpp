@@ -13,7 +13,7 @@ AutomixerAudioProcessorEditor::AutomixerAudioProcessorEditor(AutomixerAudioProce
     addAndMakeVisible(bankOverview);
     addAndMakeVisible(controlPanel);
 
-    titleLabel.setText("MODERN C++ AUTOMIXER", juce::dontSendNotification);
+    titleLabel.setText("AUTOMIX X8", juce::dontSendNotification);
     titleLabel.setJustificationType(juce::Justification::centred);
     titleLabel.setFont(juce::Font(juce::FontOptions{18.0f}.withStyle("Bold")));
     titleLabel.setColour(juce::Label::textColourId, automixer::ui::accent);

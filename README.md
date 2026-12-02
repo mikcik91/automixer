@@ -1,5 +1,8 @@
 # Automixer v2.0
 
+[![CI](https://github.com/mikcik91/automixer/actions/workflows/ci.yml/badge.svg)](https://github.com/mikcik91/automixer/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 Modern JUCE (CMake-based) port of the 2019 Projucer automixer plugin.
 
 Status: the pure C++20 DSP core ships with unit tests; the JUCE
@@ -174,3 +177,11 @@ automixer/  (repo root)
 └── archive/
     └── projucer-2019/               — 2019 Projucer codebase (reference only)
 ```
+
+## License
+
+Released under the [MIT License](LICENSE). Note that the plugin builds against
+the [JUCE framework](https://juce.com), which is dual-licensed under the AGPLv3
+and a commercial JUCE license — building and distributing the binaries is
+subject to JUCE's own license terms.
+

@@ -68,24 +68,43 @@ void AutomixerAudioProcessorEditor::paint(juce::Graphics& g) {
 }
 
 void AutomixerAudioProcessorEditor::resized() {
-    auto b = getLocalBounds().reduced(4);
+    auto area = getLocalBounds().reduced(4);
 
-    titleLabel.setBounds(b.removeFromTop(30));
+    // Outer skeleton: title bar / main area / footer.
+    juce::FlexBox vertical;
+    vertical.flexDirection = juce::FlexBox::Direction::column;
+    vertical.items.add(juce::FlexItem().withHeight(30.0f));
+    vertical.items.add(juce::FlexItem().withFlex(1.0f));
+    vertical.items.add(juce::FlexItem().withHeight(32.0f));
+    vertical.performLayout(area.toFloat());
 
-    auto      footer = b.removeFromBottom(32);
-    const int fw     = footer.getWidth();
-    dspLoadLabel.setBounds(footer.removeFromLeft(fw / 6));
-    latencyLabel.setBounds(footer.removeFromLeft(fw / 6));
-    presetBox.setBounds(footer.removeFromLeft(fw / 4).reduced(8, 2));
-    bypassButton.setBounds(footer.removeFromLeft(fw / 8).reduced(4, 2));
-    versionLabel.setBounds(footer);
+    titleLabel.setBounds(vertical.items[0].currentBounds.toNearestInt());
+    auto footerBounds = vertical.items[2].currentBounds.toNearestInt();
+    auto mainBounds   = vertical.items[1].currentBounds.toNearestInt();
+    mainBounds.reduce(0, 4);
 
-    b.reduce(0, 4);
+    // Footer: telemetry labels, preset combo, bypass, version (4:4:6:2:8).
+    juce::FlexBox footerRow;
+    footerRow.flexDirection = juce::FlexBox::Direction::row;
+    footerRow.items.add(juce::FlexItem(dspLoadLabel).withFlex(4.0f));
+    footerRow.items.add(juce::FlexItem(latencyLabel).withFlex(4.0f));
+    footerRow.items.add(juce::FlexItem(presetBox).withFlex(6.0f));
+    footerRow.items.add(juce::FlexItem(bypassButton).withFlex(2.0f));
+    footerRow.items.add(juce::FlexItem(versionLabel).withFlex(8.0f));
+    footerRow.performLayout(footerBounds.toFloat());
+    presetBox.setBounds(presetBox.getBounds().reduced(8, 2));
+    bypassButton.setBounds(bypassButton.getBounds().reduced(4, 2));
 
-    bankOverview.setBounds(b.removeFromLeft(210));
-    controlPanel.setBounds(b.removeFromRight(330));
-
-    const int stripW = b.getWidth() / automixer::kNumChannels;
+    // Main row: bank overview / 8 channel strips / control panel.
+    juce::FlexBox mainRow;
+    mainRow.flexDirection = juce::FlexBox::Direction::row;
+    mainRow.items.add(juce::FlexItem(bankOverview).withWidth(210.0f).withMinWidth(210.0f));
     for (int i = 0; i < automixer::kNumChannels; ++i)
-        strips[(size_t)i]->setBounds(b.removeFromLeft(stripW).reduced(2));
+        mainRow.items.add(juce::FlexItem().withFlex(1.0f));
+    mainRow.items.add(juce::FlexItem(controlPanel).withWidth(330.0f).withMinWidth(330.0f));
+    mainRow.performLayout(mainBounds.toFloat());
+
+    for (int i = 0; i < automixer::kNumChannels; ++i)
+        strips[(size_t)i]->setBounds(
+            mainRow.items[1 + (size_t)i].currentBounds.toNearestInt().reduced(2));
 }

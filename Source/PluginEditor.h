@@ -1,5 +1,6 @@
 #pragma once
 
+#include "AutomixerLookAndFeel.h"
 #include "Components/BankOverviewPanel.h"
 #include "Components/ControlPanel.h"
 #include "Components/InputChannelStrip.h"
@@ -18,6 +19,9 @@ class AutomixerAudioProcessorEditor : public juce::AudioProcessorEditor, private
   private:
     void                     timerCallback() override;
     AutomixerAudioProcessor& processor;
+
+    // Must outlive all child components; detached in the destructor.
+    AutomixerLookAndFeel lookAndFeel;
 
     std::array<std::unique_ptr<InputChannelStrip>, automixer::kNumChannels> strips;
     BankOverviewPanel                                                       bankOverview;

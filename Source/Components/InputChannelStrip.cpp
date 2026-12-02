@@ -1,3 +1,5 @@
+#include "../AutomixerLookAndFeel.h"
+
 #include "InputChannelStrip.h"
 
 #include <cmath>
@@ -18,7 +20,7 @@ InputChannelStrip::InputChannelStrip(int idx, juce::AudioProcessorValueTreeState
               manualGainFader.setEnabled(!isAuto);
           },
           nullptr) {
-    const auto       labelColour = juce::Colours::lightgrey;
+    const auto       labelColour = automixer::ui::textDim;
     const juce::Font smallFont{juce::FontOptions{11.0f}};
     const juce::Font midFont{juce::FontOptions{12.0f}.withStyle("Bold")};
 
@@ -26,7 +28,7 @@ InputChannelStrip::InputChannelStrip(int idx, juce::AudioProcessorValueTreeState
     channelLabel.setText("CH " + juce::String(channelIndex + 1), juce::dontSendNotification);
     channelLabel.setJustificationType(juce::Justification::centred);
     channelLabel.setFont(midFont);
-    channelLabel.setColour(juce::Label::textColourId, juce::Colours::white);
+    channelLabel.setColour(juce::Label::textColourId, automixer::ui::text);
 
     addAndMakeVisible(meter);
 
@@ -65,9 +67,9 @@ InputChannelStrip::InputChannelStrip(int idx, juce::AudioProcessorValueTreeState
         btn.setColour(juce::ToggleButton::tickColourId, onColour);
         btn.setClickingTogglesState(true);
     };
-    setupButton(soloButton, juce::Colour(0xffe8b93c));
-    setupButton(muteButton, juce::Colour(0xffd9534f));
-    setupButton(autoButton, juce::Colour(0xff4a9fd4));
+    setupButton(soloButton, automixer::ui::soloOn);
+    setupButton(muteButton, automixer::ui::muteOn);
+    setupButton(autoButton, automixer::ui::accent);
 
     autoButton.onClick = [this] {
         modeAttach.setValueAsCompleteGesture(autoButton.getToggleState() ? 0.0f : 1.0f);
@@ -89,21 +91,21 @@ InputChannelStrip::~InputChannelStrip() {
 }
 
 void InputChannelStrip::paint(juce::Graphics& g) {
-    g.fillAll(juce::Colour(0xff3a3a3e));
-    g.setColour(juce::Colour(0xff4a4a4e));
+    g.fillAll(automixer::ui::panel);
+    g.setColour(automixer::ui::border);
     g.drawRect(getLocalBounds().toFloat(), 1.0f);
 
     // Active indicator dot
-    g.setColour(state.active.load() ? juce::Colour(0xff7ec850) : juce::Colours::darkgrey);
+    g.setColour(state.active.load() ? automixer::ui::activeDot : automixer::ui::border);
     g.fillEllipse(juce::Rectangle<float>(getWidth() / 2.0f - 4.0f, 20.0f, 8.0f, 8.0f));
 
     // Gain-reduction bar: full width = 20 dB of attenuation
-    g.setColour(juce::Colour(0xff4a4a4e));
+    g.setColour(automixer::ui::border);
     g.fillRect(grBarBounds);
     const float att  = state.attenuationDb.load();
     const float frac = juce::jlimit(0.0f, 1.0f, -att / 20.0f);
     if (frac > 0.0f) {
-        g.setColour(juce::Colour(0xff4a9fd4));
+        g.setColour(automixer::ui::accent);
         g.fillRect(grBarBounds.removeFromRight((int)std::lround(grBarBounds.getWidth() * frac)));
     }
 }

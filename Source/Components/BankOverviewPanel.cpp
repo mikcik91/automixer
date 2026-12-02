@@ -1,3 +1,5 @@
+#include "../AutomixerLookAndFeel.h"
+
 #include "BankOverviewPanel.h"
 
 BankOverviewPanel::BankOverviewPanel(
@@ -7,7 +9,7 @@ BankOverviewPanel::BankOverviewPanel(
     for (auto& tab : bankTabs) {
         addAndMakeVisible(tab);
         tab.setInterceptsMouseClicks(false, false);
-        tab.setColour(juce::ToggleButton::textColourId, juce::Colours::lightgrey);
+        tab.setColour(juce::ToggleButton::textColourId, automixer::ui::textDim);
     }
 
     for (int i = 0; i < automixer::kNumChannels; ++i) {
@@ -15,7 +17,7 @@ BankOverviewPanel::BankOverviewPanel(
         chLabels[(size_t)i].setText(juce::String(i + 1), juce::dontSendNotification);
         chLabels[(size_t)i].setJustificationType(juce::Justification::centred);
         chLabels[(size_t)i].setFont(juce::Font(juce::FontOptions{11.0f}));
-        chLabels[(size_t)i].setColour(juce::Label::textColourId, juce::Colours::lightgrey);
+        chLabels[(size_t)i].setColour(juce::Label::textColourId, automixer::ui::textDim);
 
         addAndMakeVisible(miniMeters[(size_t)i]);
         miniMeters[(size_t)i].setNumElements(10);
@@ -24,7 +26,7 @@ BankOverviewPanel::BankOverviewPanel(
     auto setupBankSelect = [&](juce::TextButton& btn, bool enabled) {
         addAndMakeVisible(btn);
         btn.setEnabled(enabled);
-        btn.setColour(juce::TextButton::buttonColourId, juce::Colour(0xff2e2e32));
+        btn.setColour(juce::TextButton::buttonColourId, automixer::ui::panelHi);
     };
     setupBankSelect(bankSelect1, true);
     setupBankSelect(bankSelect2, false);
@@ -38,11 +40,11 @@ BankOverviewPanel::~BankOverviewPanel() {
 }
 
 void BankOverviewPanel::paint(juce::Graphics& g) {
-    g.fillAll(juce::Colour(0xff353539));
-    g.setColour(juce::Colour(0xff4a4a4e));
+    g.fillAll(automixer::ui::panel);
+    g.setColour(automixer::ui::border);
     g.drawRect(getLocalBounds().toFloat(), 1.0f);
 
-    g.setColour(juce::Colours::white);
+    g.setColour(automixer::ui::text);
     g.setFont(juce::Font(juce::FontOptions{13.0f}.withStyle("Bold")));
     g.drawText("GROUP OVERVIEW & BANK", getLocalBounds().removeFromTop(24),
                juce::Justification::centred);

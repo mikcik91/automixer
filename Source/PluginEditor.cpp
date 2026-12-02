@@ -3,6 +3,7 @@
 AutomixerAudioProcessorEditor::AutomixerAudioProcessorEditor(AutomixerAudioProcessor& p)
     : AudioProcessorEditor(&p), processor(p), bankOverview(processor.channelStates),
       controlPanel(processor.apvts, processor.globalState), presetManager(processor.apvts) {
+    setLookAndFeel(&lookAndFeel);
     for (int i = 0; i < automixer::kNumChannels; ++i) {
         strips[i] = std::make_unique<InputChannelStrip>(i, processor.apvts,
                                                         processor.channelStates[(size_t)i]);
@@ -12,10 +13,10 @@ AutomixerAudioProcessorEditor::AutomixerAudioProcessorEditor(AutomixerAudioProce
     addAndMakeVisible(bankOverview);
     addAndMakeVisible(controlPanel);
 
-    titleLabel.setText("MODERN C++ AUTOMIXER", juce::dontSendNotification);
+    titleLabel.setText("AUTOMIX X8", juce::dontSendNotification);
     titleLabel.setJustificationType(juce::Justification::centred);
     titleLabel.setFont(juce::Font(juce::FontOptions{18.0f}.withStyle("Bold")));
-    titleLabel.setColour(juce::Label::textColourId, juce::Colour(0xff4a9fd4));
+    titleLabel.setColour(juce::Label::textColourId, automixer::ui::accent);
     addAndMakeVisible(titleLabel);
 
     auto setupFooterLabel = [](juce::Label& lbl, const juce::String& text, bool value) {
@@ -23,7 +24,7 @@ AutomixerAudioProcessorEditor::AutomixerAudioProcessorEditor(AutomixerAudioProce
         lbl.setJustificationType(juce::Justification::centredLeft);
         lbl.setFont(juce::Font(juce::FontOptions{12.0f}));
         lbl.setColour(juce::Label::textColourId,
-                      value ? juce::Colours::white : juce::Colours::lightgrey);
+                      value ? automixer::ui::text : automixer::ui::textDim);
     };
     setupFooterLabel(dspLoadLabel, "DSP LOAD  --", false);
     setupFooterLabel(latencyLabel, "LATENCY  0 samples", false);
@@ -45,7 +46,7 @@ AutomixerAudioProcessorEditor::AutomixerAudioProcessorEditor(AutomixerAudioProce
     versionLabel.setText("v2.0.0  |  C++20 JUCE", juce::dontSendNotification);
     versionLabel.setJustificationType(juce::Justification::centredRight);
     versionLabel.setFont(juce::Font(juce::FontOptions{12.0f}));
-    versionLabel.setColour(juce::Label::textColourId, juce::Colours::lightgrey);
+    versionLabel.setColour(juce::Label::textColourId, automixer::ui::textDim);
     addAndMakeVisible(versionLabel);
 
     setSize(1400, 700);
@@ -54,6 +55,7 @@ AutomixerAudioProcessorEditor::AutomixerAudioProcessorEditor(AutomixerAudioProce
 }
 
 AutomixerAudioProcessorEditor::~AutomixerAudioProcessorEditor() {
+    setLookAndFeel(nullptr);
     stopTimer();
 }
 
@@ -64,7 +66,7 @@ void AutomixerAudioProcessorEditor::timerCallback() {
 }
 
 void AutomixerAudioProcessorEditor::paint(juce::Graphics& g) {
-    g.fillAll(juce::Colour(0xff2b2b2e));
+    g.fillAll(automixer::ui::bg);
 }
 
 void AutomixerAudioProcessorEditor::resized() {

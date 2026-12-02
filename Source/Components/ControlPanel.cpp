@@ -1,5 +1,7 @@
 #include "ControlPanel.h"
 
+#include "../AutomixerLookAndFeel.h"
+
 namespace {
 juce::Label* makeLabel(juce::Label& lbl, const juce::String& text, float fontSize,
                        bool bold = false) {
@@ -9,7 +11,7 @@ juce::Label* makeLabel(juce::Label& lbl, const juce::String& text, float fontSiz
     if (bold)
         options = options.withStyle("Bold");
     lbl.setFont(juce::Font(options));
-    lbl.setColour(juce::Label::textColourId, juce::Colours::lightgrey);
+    lbl.setColour(juce::Label::textColourId, automixer::ui::textDim);
     return &lbl;
 }
 
@@ -18,7 +20,7 @@ void setupKnob(juce::Slider& knob) {
     knob.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 70, 14);
     knob.textFromValueFunction = nullptr;
     knob.setNumDecimalPlacesToDisplay(1);
-    knob.setColour(juce::Slider::textBoxTextColourId, juce::Colours::lightgrey);
+    knob.setColour(juce::Slider::textBoxTextColourId, automixer::ui::textDim);
 }
 } // namespace
 
@@ -41,7 +43,7 @@ ControlPanel::ControlPanel(juce::AudioProcessorValueTreeState& ats, automixer::G
       compBypassAttach(ats, param::Ids::compBypass, compBypass) {
     algorithmParam = ats.getRawParameterValue(param::Ids::algorithm);
     addAndMakeVisible(algorithmToggle);
-    algorithmToggle.setColour(juce::ToggleButton::textColourId, juce::Colours::lightgrey);
+    algorithmToggle.setColour(juce::ToggleButton::textColourId, automixer::ui::textDim);
 
     for (auto* knob : {&thresholdKnob, &attackKnob, &releaseKnob, &maxNOMKnob, &masterPreKnob,
                        &masterPostKnob, &eqLowKnob, &eqMidKnob, &eqHighKnob, &compThresholdKnob,
@@ -64,8 +66,8 @@ ControlPanel::ControlPanel(juce::AudioProcessorValueTreeState& ats, automixer::G
     makeLabel(systemGainLabel, "TOTAL SYSTEM GAIN", 10.0f);
     makeLabel(nomValue, "0.0dB", 13.0f, true);
     makeLabel(systemGainValue, "0.0dB", 13.0f, true);
-    nomValue.setColour(juce::Label::textColourId, juce::Colour(0xff4a9fd4));
-    systemGainValue.setColour(juce::Label::textColourId, juce::Colour(0xff4a9fd4));
+    nomValue.setColour(juce::Label::textColourId, automixer::ui::accent);
+    systemGainValue.setColour(juce::Label::textColourId, automixer::ui::accent);
 
     addAndMakeVisible(outMeterL);
     addAndMakeVisible(outMeterR);
@@ -74,7 +76,7 @@ ControlPanel::ControlPanel(juce::AudioProcessorValueTreeState& ats, automixer::G
 
     for (auto* toggle : {&masterBypass, &eqBypass, &compBypass}) {
         addAndMakeVisible(*toggle);
-        toggle->setColour(juce::ToggleButton::textColourId, juce::Colours::lightgrey);
+        toggle->setColour(juce::ToggleButton::textColourId, automixer::ui::textDim);
     }
 
     for (auto* knob :
@@ -96,9 +98,9 @@ ControlPanel::~ControlPanel() {
 }
 
 void ControlPanel::paint(juce::Graphics& g) {
-    g.fillAll(juce::Colour(0xff353539));
+    g.fillAll(automixer::ui::panel);
 
-    g.setColour(juce::Colours::white);
+    g.setColour(automixer::ui::text);
     g.setFont(juce::Font(juce::FontOptions{13.0f}.withStyle("Bold")));
 
     auto header = [this, &g](int y, const juce::String& text) {
@@ -106,18 +108,18 @@ void ControlPanel::paint(juce::Graphics& g) {
     };
     header(0, "GLOBAL AUTOMIXER CONTROLS");
 
-    g.setColour(juce::Colour(0xff4a4a4e));
+    g.setColour(automixer::ui::border);
     g.drawRect(getLocalBounds().toFloat(), 1.0f);
 
-    g.setColour(juce::Colours::white);
+    g.setColour(automixer::ui::text);
     g.setFont(juce::Font(juce::FontOptions{13.0f}.withStyle("Bold")));
     g.drawText("GLOBAL AUTOMIXER CONTROLS", juce::Rectangle<int>(0, 0, getWidth(), 22),
                juce::Justification::centred);
 
     auto section = [&g](const juce::Rectangle<int>& r, const juce::String& text) {
-        g.setColour(juce::Colour(0xff4a4a4e));
+        g.setColour(automixer::ui::border);
         g.drawRect(r.toFloat(), 1.0f);
-        g.setColour(juce::Colours::white);
+        g.setColour(automixer::ui::text);
         g.setFont(juce::Font(juce::FontOptions{12.0f}.withStyle("Bold")));
         g.drawText(text, r.withHeight(22), juce::Justification::centred);
     };
@@ -160,7 +162,10 @@ void ControlPanel::resized() {
     const int mh         = meters.getHeight() / 2;
     outMeterL.setBounds(meters.removeFromTop(mh).reduced(2));
     outMeterR.setBounds(meters.reduced(2));
-    const int kw2        = masterArea.getWidth() / 3;
+    auto bypassCol = masterArea.removeFromLeft(56);
+    masterBypass.setBounds(bypassCol.withSizeKeepingCentre(juce::jmin(48, bypassCol.getWidth()),
+                                                           juce::jmin(30, bypassCol.getHeight())));
+    const int kw2        = masterArea.getWidth() / 2;
     auto      masterCell = [&](juce::Label& lbl, juce::Slider& k) {
         auto c = masterArea.removeFromLeft(kw2).reduced(1);
         lbl.setBounds(c.removeFromBottom(14));
@@ -168,11 +173,12 @@ void ControlPanel::resized() {
     };
     masterCell(masterPreLabel, masterPreKnob);
     masterCell(masterPostLabel, masterPostKnob);
-    masterBypass.setBounds(masterArea.reduced(1));
 
-    eqSection   = row(114);
-    auto eqArea = eqSection.withTrimmedTop(30);
-    eqBypass.setBounds(eqArea.removeFromLeft(eqArea.getWidth() / 4).reduced(1));
+    eqSection        = row(114);
+    auto eqArea      = eqSection.withTrimmedTop(30);
+    auto eqBypassCol = eqArea.removeFromLeft(56);
+    eqBypass.setBounds(eqBypassCol.withSizeKeepingCentre(juce::jmin(48, eqBypassCol.getWidth()),
+                                                         juce::jmin(32, eqBypassCol.getHeight())));
     const int kw3    = eqArea.getWidth() / 3;
     auto      eqCell = [&](juce::Label& lbl, juce::Slider& k) {
         auto c = eqArea.removeFromLeft(kw3).reduced(1);
@@ -183,9 +189,11 @@ void ControlPanel::resized() {
     eqCell(eqMidLabel, eqMidKnob);
     eqCell(eqHighLabel, eqHighKnob);
 
-    compSection   = row(112);
-    auto compArea = compSection.withTrimmedTop(28);
-    compBypass.setBounds(compArea.removeFromLeft(compArea.getWidth() / 4).reduced(1));
+    compSection        = row(112);
+    auto compArea      = compSection.withTrimmedTop(28);
+    auto compBypassCol = compArea.removeFromLeft(56);
+    compBypass.setBounds(compBypassCol.withSizeKeepingCentre(
+        juce::jmin(48, compBypassCol.getWidth()), juce::jmin(32, compBypassCol.getHeight())));
     const int kw4      = compArea.getWidth() / 3;
     auto      compCell = [&](juce::Label& lbl, juce::Slider& k) {
         auto c = compArea.removeFromLeft(kw4).reduced(1);

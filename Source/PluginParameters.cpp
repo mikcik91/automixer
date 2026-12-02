@@ -45,6 +45,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout() {
                                         juce::NormalisableRange<float>(-60.0f, 18.0f, 0.1f), 0.0f));
     layout.add(std::make_unique<PFloat>(Ids::masterPost, "Master Post",
                                         juce::NormalisableRange<float>(-60.0f, 18.0f, 0.1f), 0.0f));
+    layout.add(std::make_unique<PBool>(Ids::masterFxBypass, "Master FX Bypass", false));
     layout.add(std::make_unique<PFloat>(Ids::eqLow, "EQ Low",
                                         juce::NormalisableRange<float>(-12.0f, 12.0f, 0.1f), 0.0f));
     layout.add(std::make_unique<PFloat>(Ids::eqMid, "EQ Mid",

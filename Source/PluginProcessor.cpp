@@ -17,24 +17,25 @@ AutomixerAudioProcessor::AutomixerAudioProcessor()
         pSolo[(size_t)ch]       = apvts.getRawParameterValue(param::Ids::channelSolo(ch));
     }
 
-    pThreshold     = apvts.getRawParameterValue(param::Ids::threshold);
-    pAttack        = apvts.getRawParameterValue(param::Ids::attack);
-    pRelease       = apvts.getRawParameterValue(param::Ids::release);
-    pGainRamp      = apvts.getRawParameterValue(param::Ids::gainRamp);
-    pMaxNOM        = apvts.getRawParameterValue(param::Ids::maxNOM);
-    pAlgorithm     = apvts.getRawParameterValue(param::Ids::algorithm);
-    pMasterPre     = apvts.getRawParameterValue(param::Ids::masterPre);
-    pMasterPost    = apvts.getRawParameterValue(param::Ids::masterPost);
-    pEqLow         = apvts.getRawParameterValue(param::Ids::eqLow);
-    pEqMid         = apvts.getRawParameterValue(param::Ids::eqMid);
-    pEqHigh        = apvts.getRawParameterValue(param::Ids::eqHigh);
-    pEqBypass      = apvts.getRawParameterValue(param::Ids::eqBypass);
-    pCompThreshold = apvts.getRawParameterValue(param::Ids::compThreshold);
-    pCompRatio     = apvts.getRawParameterValue(param::Ids::compRatio);
-    pCompAttack    = apvts.getRawParameterValue(param::Ids::compAttack);
-    pCompRelease   = apvts.getRawParameterValue(param::Ids::compRelease);
-    pCompMakeup    = apvts.getRawParameterValue(param::Ids::compMakeup);
-    pCompBypass    = apvts.getRawParameterValue(param::Ids::compBypass);
+    pThreshold      = apvts.getRawParameterValue(param::Ids::threshold);
+    pAttack         = apvts.getRawParameterValue(param::Ids::attack);
+    pRelease        = apvts.getRawParameterValue(param::Ids::release);
+    pGainRamp       = apvts.getRawParameterValue(param::Ids::gainRamp);
+    pMaxNOM         = apvts.getRawParameterValue(param::Ids::maxNOM);
+    pAlgorithm      = apvts.getRawParameterValue(param::Ids::algorithm);
+    pMasterFxBypass = apvts.getRawParameterValue(param::Ids::masterFxBypass);
+    pMasterPre      = apvts.getRawParameterValue(param::Ids::masterPre);
+    pMasterPost     = apvts.getRawParameterValue(param::Ids::masterPost);
+    pEqLow          = apvts.getRawParameterValue(param::Ids::eqLow);
+    pEqMid          = apvts.getRawParameterValue(param::Ids::eqMid);
+    pEqHigh         = apvts.getRawParameterValue(param::Ids::eqHigh);
+    pEqBypass       = apvts.getRawParameterValue(param::Ids::eqBypass);
+    pCompThreshold  = apvts.getRawParameterValue(param::Ids::compThreshold);
+    pCompRatio      = apvts.getRawParameterValue(param::Ids::compRatio);
+    pCompAttack     = apvts.getRawParameterValue(param::Ids::compAttack);
+    pCompRelease    = apvts.getRawParameterValue(param::Ids::compRelease);
+    pCompMakeup     = apvts.getRawParameterValue(param::Ids::compMakeup);
+    pCompBypass     = apvts.getRawParameterValue(param::Ids::compBypass);
 
     masterEq.gainDb = {pEqLow, pEqMid, pEqHigh};
 
@@ -211,12 +212,14 @@ void AutomixerAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, juc
         juce::Decibels::gainToDecibels(mixBuffer.getRMSLevel(0, 0, numSamples) + 1e-10f),
         std::memory_order_relaxed);
 
-    // Master FX: EQ -> compressor -> post gain.
-    masterEq.bypass.store(pEqBypass->load(std::memory_order_relaxed) > 0.5f,
+    // Master FX: EQ -> compressor -> post gain. The master FX bypass forces
+    // both FX blocks off; pre/post gain staging stays active.
+    const bool fxBypassed = pMasterFxBypass->load(std::memory_order_relaxed) > 0.5f;
+    masterEq.bypass.store(fxBypassed || pEqBypass->load(std::memory_order_relaxed) > 0.5f,
                           std::memory_order_relaxed);
     masterEq.process(juce::dsp::AudioBlock<float>(mixBuffer));
 
-    masterComp.bypass.store(pCompBypass->load(std::memory_order_relaxed) > 0.5f,
+    masterComp.bypass.store(fxBypassed || pCompBypass->load(std::memory_order_relaxed) > 0.5f,
                             std::memory_order_relaxed);
     masterComp.process(juce::dsp::AudioBlock<float>(mixBuffer));
 

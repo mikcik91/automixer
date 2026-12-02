@@ -30,6 +30,7 @@ ControlPanel::ControlPanel(juce::AudioProcessorValueTreeState& ats, automixer::G
       algorithmAttach(ats, param::Ids::algorithm, algorithmToggle),
       masterPreAttach(ats, param::Ids::masterPre, masterPreKnob),
       masterPostAttach(ats, param::Ids::masterPost, masterPostKnob),
+      masterBypassAttach(ats, param::Ids::masterFxBypass, masterBypass),
       eqLowAttach(ats, param::Ids::eqLow, eqLowKnob),
       eqMidAttach(ats, param::Ids::eqMid, eqMidKnob),
       eqHighAttach(ats, param::Ids::eqHigh, eqHighKnob),
@@ -75,7 +76,6 @@ ControlPanel::ControlPanel(juce::AudioProcessorValueTreeState& ats, automixer::G
         addAndMakeVisible(*toggle);
         toggle->setColour(juce::ToggleButton::textColourId, juce::Colours::lightgrey);
     }
-    masterBypass.setEnabled(false);
 
     for (auto* knob :
          {&eqLowKnob, &eqMidKnob, &eqHighKnob, &compThresholdKnob, &compRatioKnob, &compMakeupKnob})

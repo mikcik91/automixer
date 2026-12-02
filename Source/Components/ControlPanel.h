@@ -44,10 +44,11 @@ class ControlPanel : public juce::Component, public juce::Timer {
     juce::Slider       masterPreKnob;
     juce::Slider       masterPostKnob;
     juce::Label        masterPreLabel, masterPostLabel;
-    juce::ToggleButton masterBypass{"BYPASS"}; // placeholder
+    juce::ToggleButton masterBypass{"BYPASS"};
 
     juce::AudioProcessorValueTreeState::SliderAttachment masterPreAttach;
     juce::AudioProcessorValueTreeState::SliderAttachment masterPostAttach;
+    juce::AudioProcessorValueTreeState::ButtonAttachment masterBypassAttach;
 
     // FX controls (placeholders remain disabled in the constructor)
     juce::ToggleButton eqBypass{"BYPASS"};

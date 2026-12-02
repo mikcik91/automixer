@@ -1,37 +1,56 @@
 #pragma once
+#pragma once
 
 #include <juce_graphics/juce_graphics.h>
 #include <juce_gui_basics/juce_gui_basics.h>
 
-// Dark theme LookAndFeel matching the editor palette:
-// background #2b2b2e, panels #353539, borders #4a4a4e, accent #4a9fd4.
+// Broadcast-style theme: dark slate surfaces, parchment text, burnt orange
+// accent. All UI components share the palette below.
+// (Nested namespaces: the plugin target compiles as C++14/17.)
+namespace automixer {
+namespace ui {
+inline const juce::Colour bg{0xff22262a};       // window background
+inline const juce::Colour panel{0xff2a2f34};    // panels / strips
+inline const juce::Colour panelHi{0xff31373d};  // buttons, inset surfaces
+inline const juce::Colour border{0xff3d444b};   // outlines
+inline const juce::Colour text{0xffd8d3c5};     // parchment text
+inline const juce::Colour textDim{0xffa19b8c};  // secondary text
+inline const juce::Colour accent{0xffd8742f};   // burnt orange
+inline const juce::Colour accentHi{0xffe88a45}; // hovered accent
+inline const juce::Colour meterLo{0xff6f9a4f};  // meter green
+inline const juce::Colour meterMid{0xffd8a83c}; // meter amber
+inline const juce::Colour meterHi{0xffc2432e};  // meter red
+inline const juce::Colour meterOff{0xff1b1e21}; // unlit segments
+} // namespace ui
+} // namespace automixer
+
 class AutomixerLookAndFeel : public juce::LookAndFeel_V4 {
   public:
     AutomixerLookAndFeel() {
-        setColour(juce::Slider::backgroundColourId, juce::Colour(0xff2b2b2e));
-        setColour(juce::Slider::trackColourId, juce::Colour(0xff4a9fd4));
-        setColour(juce::Slider::thumbColourId, juce::Colour(0xff4a9fd4));
-        setColour(juce::Slider::rotarySliderFillColourId, juce::Colour(0xff4a9fd4));
-        setColour(juce::Slider::textBoxBackgroundColourId, juce::Colour(0xff353539));
-        setColour(juce::Slider::textBoxOutlineColourId, juce::Colour(0xff4a4a4e));
-        setColour(juce::Slider::textBoxTextColourId, juce::Colours::lightgrey);
+        setColour(juce::Slider::backgroundColourId, automixer::ui::bg);
+        setColour(juce::Slider::trackColourId, automixer::ui::accent);
+        setColour(juce::Slider::thumbColourId, automixer::ui::accent);
+        setColour(juce::Slider::rotarySliderFillColourId, automixer::ui::accent);
+        setColour(juce::Slider::textBoxBackgroundColourId, automixer::ui::panel);
+        setColour(juce::Slider::textBoxOutlineColourId, automixer::ui::border);
+        setColour(juce::Slider::textBoxTextColourId, automixer::ui::textDim);
 
-        setColour(juce::ComboBox::backgroundColourId, juce::Colour(0xff353539));
-        setColour(juce::ComboBox::outlineColourId, juce::Colour(0xff4a4a4e));
-        setColour(juce::ComboBox::arrowColourId, juce::Colour(0xff4a9fd4));
-        setColour(juce::ComboBox::textColourId, juce::Colours::lightgrey);
-        setColour(juce::PopupMenu::backgroundColourId, juce::Colour(0xff353539));
-        setColour(juce::PopupMenu::highlightedBackgroundColourId, juce::Colour(0xff4a9fd4));
-        setColour(juce::PopupMenu::highlightedTextColourId, juce::Colours::white);
-        setColour(juce::PopupMenu::textColourId, juce::Colours::lightgrey);
+        setColour(juce::ComboBox::backgroundColourId, automixer::ui::panel);
+        setColour(juce::ComboBox::outlineColourId, automixer::ui::border);
+        setColour(juce::ComboBox::arrowColourId, automixer::ui::accent);
+        setColour(juce::ComboBox::textColourId, automixer::ui::text);
+        setColour(juce::PopupMenu::backgroundColourId, automixer::ui::panel);
+        setColour(juce::PopupMenu::highlightedBackgroundColourId, automixer::ui::accent);
+        setColour(juce::PopupMenu::highlightedTextColourId, automixer::ui::bg);
+        setColour(juce::PopupMenu::textColourId, automixer::ui::text);
 
-        setColour(juce::TextButton::buttonColourId, juce::Colour(0xff3a3a3e));
-        setColour(juce::TextButton::buttonOnColourId, juce::Colour(0xff4a9fd4));
-        setColour(juce::TextButton::textColourOffId, juce::Colours::lightgrey);
-        setColour(juce::TextButton::textColourOnId, juce::Colours::white);
+        setColour(juce::TextButton::buttonColourId, automixer::ui::panelHi);
+        setColour(juce::TextButton::buttonOnColourId, automixer::ui::accent);
+        setColour(juce::TextButton::textColourOffId, automixer::ui::text);
+        setColour(juce::TextButton::textColourOnId, automixer::ui::bg);
 
-        setColour(juce::ToggleButton::tickColourId, juce::Colour(0xff4a9fd4));
-        setColour(juce::ToggleButton::tickDisabledColourId, juce::Colour(0xff4a4a4e));
+        setColour(juce::ToggleButton::tickColourId, automixer::ui::accent);
+        setColour(juce::ToggleButton::tickDisabledColourId, automixer::ui::border);
     }
 
     void drawRotarySlider(juce::Graphics& g, int x, int y, int w, int h, float sliderPos,
@@ -44,7 +63,7 @@ class AutomixerLookAndFeel : public juce::LookAndFeel_V4 {
         juce::Path track;
         track.addCentredArc(centre.x, centre.y, radius, radius, 0.0f, rotaryStartAngle,
                             rotaryEndAngle, true);
-        g.setColour(juce::Colour(0xff4a4a4e));
+        g.setColour(automixer::ui::border);
         g.strokePath(track, juce::PathStrokeType(4.0f, juce::PathStrokeType::curved,
                                                  juce::PathStrokeType::rounded));
 
@@ -52,22 +71,22 @@ class AutomixerLookAndFeel : public juce::LookAndFeel_V4 {
             juce::Path fill;
             fill.addCentredArc(centre.x, centre.y, radius, radius, 0.0f, rotaryStartAngle, angle,
                                true);
-            g.setColour(juce::Colour(0xff4a9fd4));
+            g.setColour(automixer::ui::accent);
             g.strokePath(fill, juce::PathStrokeType(4.0f, juce::PathStrokeType::curved,
                                                     juce::PathStrokeType::rounded));
         }
 
-        g.setColour(juce::Colour(0xff353539));
+        g.setColour(automixer::ui::panel);
         g.fillEllipse(centre.x - radius * 0.55f, centre.y - radius * 0.55f, radius * 1.1f,
                       radius * 1.1f);
-        g.setColour(juce::Colour(0xff4a4a4e));
+        g.setColour(automixer::ui::border);
         g.drawEllipse(centre.x - radius * 0.55f, centre.y - radius * 0.55f, radius * 1.1f,
                       radius * 1.1f, 1.0f);
 
         juce::Path pointer;
         pointer.startNewSubPath(centre.getPointOnCircumference(radius * 0.35f, angle));
         pointer.lineTo(centre.getPointOnCircumference(radius * 0.85f, angle));
-        g.setColour(juce::Colour(0xff4a9fd4));
+        g.setColour(automixer::ui::accent);
         g.strokePath(pointer, juce::PathStrokeType(2.0f, juce::PathStrokeType::curved,
                                                    juce::PathStrokeType::rounded));
     }
@@ -88,10 +107,10 @@ class AutomixerLookAndFeel : public juce::LookAndFeel_V4 {
                                               4.0f, trackBounds.getHeight())
                            : juce::Rectangle<float>(trackBounds.getX(), trackBounds.getCentreY() - 2.0f,
                                               trackBounds.getWidth(), 4.0f);
-        g.setColour(juce::Colour(0xff4a4a4e));
+        g.setColour(automixer::ui::border);
         g.fillRoundedRectangle(track, 2.0f);
 
-        g.setColour(juce::Colour(0xff4a9fd4));
+        g.setColour(automixer::ui::accent);
         if (vertical) {
             const float thumbH = 12.0f;
             const float thumbY = juce::jlimit(trackBounds.getY(), trackBounds.getBottom() - thumbH,
@@ -130,9 +149,9 @@ class AutomixerLookAndFeel : public juce::LookAndFeel_V4 {
     void drawPopupMenuBackgroundWithOptions(juce::Graphics& g, int width, int height,
                                             const juce::PopupMenu::Options&) override {
         auto bounds = juce::Rectangle<float>(0.0f, 0.0f, (float)width, (float)height);
-        g.setColour(juce::Colour(0xff353539));
+        g.setColour(automixer::ui::panel);
         g.fillRoundedRectangle(bounds, 4.0f);
-        g.setColour(juce::Colour(0xff4a4a4e));
+        g.setColour(automixer::ui::border);
         g.drawRoundedRectangle(bounds.reduced(0.5f), 4.0f, 1.0f);
     }
 
@@ -148,7 +167,7 @@ class AutomixerLookAndFeel : public juce::LookAndFeel_V4 {
 
         g.setColour(base);
         g.fillRoundedRectangle(bounds, 4.0f);
-        g.setColour(juce::Colour(0xff4a4a4e));
+        g.setColour(automixer::ui::border);
         g.drawRoundedRectangle(bounds, 4.0f, 1.0f);
     }
 
@@ -157,7 +176,7 @@ class AutomixerLookAndFeel : public juce::LookAndFeel_V4 {
         auto       bounds = button.getLocalBounds().toFloat().reduced(0.5f);
         const bool on     = button.getToggleState();
         auto       base =
-            on ? button.findColour(juce::ToggleButton::tickColourId) : juce::Colour(0xff3a3a3e);
+            on ? button.findColour(juce::ToggleButton::tickColourId) : automixer::ui::panelHi;
         if (down)
             base = base.brighter(0.25f);
         else if (highlighted)
@@ -165,7 +184,7 @@ class AutomixerLookAndFeel : public juce::LookAndFeel_V4 {
 
         g.setColour(base);
         g.fillRoundedRectangle(bounds, 4.0f);
-        g.setColour(on ? base.brighter(0.2f) : juce::Colour(0xff4a4a4e));
+        g.setColour(on ? base.brighter(0.2f) : automixer::ui::border);
         g.drawRoundedRectangle(bounds, 4.0f, 1.0f);
 
         g.setColour(on ? juce::Colours::white

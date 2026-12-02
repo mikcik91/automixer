@@ -21,12 +21,15 @@ void SimpleMeter::paint(juce::Graphics& g) {
 
         if (i < block) {
             const float frac = static_cast<float>(i) / static_cast<float>(numElements - 1);
-            if (frac < 0.6f)
-                g.setColour(automixer::ui::meterLo);
-            else if (frac < 0.85f)
+            // 0 dB sits at frac 0.875 on the [-70, +10] scale; gold above it.
+            if (frac >= 0.875f)
+                g.setColour(automixer::ui::meterClip);
+            else if (frac >= 0.75f)
+                g.setColour(automixer::ui::meterHi);
+            else if (frac >= 0.55f)
                 g.setColour(automixer::ui::meterMid);
             else
-                g.setColour(automixer::ui::meterHi);
+                g.setColour(automixer::ui::meterLo);
         } else {
             g.setColour(automixer::ui::meterOff);
         }

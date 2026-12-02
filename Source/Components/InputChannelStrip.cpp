@@ -67,8 +67,8 @@ InputChannelStrip::InputChannelStrip(int idx, juce::AudioProcessorValueTreeState
         btn.setColour(juce::ToggleButton::tickColourId, onColour);
         btn.setClickingTogglesState(true);
     };
-    setupButton(soloButton, automixer::ui::meterMid);
-    setupButton(muteButton, automixer::ui::meterHi);
+    setupButton(soloButton, automixer::ui::soloOn);
+    setupButton(muteButton, automixer::ui::muteOn);
     setupButton(autoButton, automixer::ui::accent);
 
     autoButton.onClick = [this] {
@@ -96,7 +96,7 @@ void InputChannelStrip::paint(juce::Graphics& g) {
     g.drawRect(getLocalBounds().toFloat(), 1.0f);
 
     // Active indicator dot
-    g.setColour(state.active.load() ? automixer::ui::meterLo : automixer::ui::border);
+    g.setColour(state.active.load() ? automixer::ui::activeDot : automixer::ui::border);
     g.fillEllipse(juce::Rectangle<float>(getWidth() / 2.0f - 4.0f, 20.0f, 8.0f, 8.0f));
 
     // Gain-reduction bar: full width = 20 dB of attenuation

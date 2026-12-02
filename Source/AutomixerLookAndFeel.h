@@ -4,23 +4,27 @@
 #include <juce_graphics/juce_graphics.h>
 #include <juce_gui_basics/juce_gui_basics.h>
 
-// Broadcast-style theme: dark slate surfaces, parchment text, burnt orange
-// accent. All UI components share the palette below.
+// Graphite-navy theme: deep slate surfaces, white/blue-gray text, electric
+// cyan accent. All UI components share the palette below.
 // (Nested namespaces: the plugin target compiles as C++14/17.)
 namespace automixer {
 namespace ui {
-inline const juce::Colour bg{0xff22262a};       // window background
-inline const juce::Colour panel{0xff2a2f34};    // panels / strips
-inline const juce::Colour panelHi{0xff31373d};  // buttons, inset surfaces
-inline const juce::Colour border{0xff3d444b};   // outlines
-inline const juce::Colour text{0xffd8d3c5};     // parchment text
-inline const juce::Colour textDim{0xffa19b8c};  // secondary text
-inline const juce::Colour accent{0xffd8742f};   // burnt orange
-inline const juce::Colour accentHi{0xffe88a45}; // hovered accent
-inline const juce::Colour meterLo{0xff6f9a4f};  // meter green
-inline const juce::Colour meterMid{0xffd8a83c}; // meter amber
-inline const juce::Colour meterHi{0xffc2432e};  // meter red
-inline const juce::Colour meterOff{0xff1b1e21}; // unlit segments
+inline const juce::Colour bg{0xff12151b};        // window background
+inline const juce::Colour panel{0xff1b2028};     // panels / strips
+inline const juce::Colour panelHi{0xff232b36};   // buttons, inset surfaces
+inline const juce::Colour border{0xff2a3140};    // subtle outlines
+inline const juce::Colour text{0xffffffff};      // primary labels
+inline const juce::Colour textDim{0xff8b95a8};   // secondary text
+inline const juce::Colour accent{0xff22d3ee};    // electric cyan
+inline const juce::Colour accentHi{0xff67e0f4};  // hovered accent
+inline const juce::Colour meterLo{0xff0e7490};   // deep teal
+inline const juce::Colour meterMid{0xff22d3ee};  // cyan
+inline const juce::Colour meterHi{0xff6ee7b7};   // mint green
+inline const juce::Colour meterClip{0xffeab308}; // gold: clipping indicator
+inline const juce::Colour meterOff{0xff151a21};  // unlit segments
+inline const juce::Colour soloOn{0xffeab308};    // solo button (gold)
+inline const juce::Colour muteOn{0xffe05252};    // mute button (red)
+inline const juce::Colour activeDot{0xff6ee7b7}; // channel active indicator
 } // namespace ui
 } // namespace automixer
 

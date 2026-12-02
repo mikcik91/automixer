@@ -78,7 +78,8 @@ class AutomixerAudioProcessor : public juce::AudioProcessor {
     automixer::dsp::AutomixerEngine engine;
     MasterEq                        masterEq;
     MasterCompressor                masterComp;
-    juce::AudioBuffer<float>        mixBuffer; // stereo accumulation
+    juce::AudioBuffer<float>        mixBuffer;              // stereo accumulation
+    float                           dspLoadSmoothed = 0.0f; // audio-thread only
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(AutomixerAudioProcessor)
 };

@@ -179,8 +179,9 @@ void AutomixerAudioProcessor::publishMetersToState() noexcept {
 void AutomixerAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer&) {
     juce::ScopedNoDenormals noDenormals;
 
-    const int numSamples = buffer.getNumSamples();
-    const int numOut     = buffer.getNumChannels();
+    const auto blockStartTicks = juce::Time::getHighResolutionTicks();
+    const int  numSamples      = buffer.getNumSamples();
+    const int  numOut          = buffer.getNumChannels();
 
     // Clear any output channels beyond stereo
     for (int i = 2; i < numOut; ++i)
@@ -230,6 +231,13 @@ void AutomixerAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, juc
     // alias the outputs and were already consumed above).
     for (int outCh = 0; outCh < juce::jmin(2, numOut); ++outCh)
         buffer.copyFrom(outCh, 0, mixBuffer, outCh, 0, numSamples);
+
+    const double secondsUsed = juce::Time::highResolutionTicksToSeconds(
+        juce::Time::getHighResolutionTicks() - blockStartTicks);
+    const double secondsAvailable = numSamples / getSampleRate();
+    const float  loadPct = (float)(100.0 * secondsUsed / juce::jmax(secondsAvailable, 1e-9));
+    dspLoadSmoothed      = 0.9f * dspLoadSmoothed + 0.1f * loadPct;
+    globalState.dspLoadPct.store(dspLoadSmoothed, std::memory_order_relaxed);
 }
 
 bool AutomixerAudioProcessor::hasEditor() const {

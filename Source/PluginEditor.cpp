@@ -3,6 +3,7 @@
 AutomixerAudioProcessorEditor::AutomixerAudioProcessorEditor(AutomixerAudioProcessor& p)
     : AudioProcessorEditor(&p), processor(p), bankOverview(processor.channelStates),
       controlPanel(processor.apvts, processor.globalState), presetManager(processor.apvts) {
+    setLookAndFeel(&lookAndFeel);
     for (int i = 0; i < automixer::kNumChannels; ++i) {
         strips[i] = std::make_unique<InputChannelStrip>(i, processor.apvts,
                                                         processor.channelStates[(size_t)i]);
@@ -54,6 +55,7 @@ AutomixerAudioProcessorEditor::AutomixerAudioProcessorEditor(AutomixerAudioProce
 }
 
 AutomixerAudioProcessorEditor::~AutomixerAudioProcessorEditor() {
+    setLookAndFeel(nullptr);
     stopTimer();
 }
 

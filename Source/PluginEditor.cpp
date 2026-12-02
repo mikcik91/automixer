@@ -45,9 +45,18 @@ AutomixerAudioProcessorEditor::AutomixerAudioProcessorEditor(AutomixerAudioProce
 
     setSize(1400, 700);
     setResizable(true, true);
+    startTimerHz(10);
 }
 
-AutomixerAudioProcessorEditor::~AutomixerAudioProcessorEditor() = default;
+AutomixerAudioProcessorEditor::~AutomixerAudioProcessorEditor() {
+    stopTimer();
+}
+
+void AutomixerAudioProcessorEditor::timerCallback() {
+    const float load = processor.globalState.dspLoadPct.load(std::memory_order_relaxed);
+    dspLoadLabel.setText(juce::String::formatted("DSP LOAD  %.1f%%", load),
+                         juce::dontSendNotification);
+}
 
 void AutomixerAudioProcessorEditor::paint(juce::Graphics& g) {
     g.fillAll(juce::Colour(0xff2b2b2e));

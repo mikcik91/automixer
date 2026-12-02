@@ -6,7 +6,7 @@
 #include "PluginProcessor.h"
 #include <juce_audio_processors/juce_audio_processors.h>
 
-class AutomixerAudioProcessorEditor : public juce::AudioProcessorEditor {
+class AutomixerAudioProcessorEditor : public juce::AudioProcessorEditor, private juce::Timer {
   public:
     explicit AutomixerAudioProcessorEditor(AutomixerAudioProcessor&);
     ~AutomixerAudioProcessorEditor() override;
@@ -15,6 +15,7 @@ class AutomixerAudioProcessorEditor : public juce::AudioProcessorEditor {
     void resized() override;
 
   private:
+    void                     timerCallback() override;
     AutomixerAudioProcessor& processor;
 
     std::array<std::unique_ptr<InputChannelStrip>, automixer::kNumChannels> strips;

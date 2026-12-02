@@ -29,6 +29,7 @@ struct GlobalState {
     std::atomic<float> masterPostDb{0.0f};
     std::atomic<float> outRmsPreDb{-100.0f};
     std::atomic<float> outRmsPostDb{-100.0f};
+    std::atomic<float> dspLoadPct{0.0f}; // smoothed processBlock time / block time
 };
 
 } // namespace automixer

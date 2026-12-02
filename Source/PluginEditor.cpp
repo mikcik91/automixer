@@ -2,7 +2,7 @@
 
 AutomixerAudioProcessorEditor::AutomixerAudioProcessorEditor(AutomixerAudioProcessor& p)
     : AudioProcessorEditor(&p), processor(p), bankOverview(processor.channelStates),
-      controlPanel(processor.apvts, processor.globalState) {
+      controlPanel(processor.apvts, processor.globalState), presetManager(processor.apvts) {
     for (int i = 0; i < automixer::kNumChannels; ++i) {
         strips[i] = std::make_unique<InputChannelStrip>(i, processor.apvts,
                                                         processor.channelStates[(size_t)i]);
@@ -30,14 +30,19 @@ AutomixerAudioProcessorEditor::AutomixerAudioProcessorEditor(AutomixerAudioProce
     addAndMakeVisible(dspLoadLabel);
     addAndMakeVisible(latencyLabel);
 
-    presetBox.setTextWhenNothingSelected("Preset Manager");
-    presetBox.setEnabled(false);
+    presetBox.addItemList(presetManager.names(), 1);
+    presetBox.setTextWhenNothingSelected("Factory Presets");
+    presetBox.setJustificationType(juce::Justification::centredLeft);
+    presetBox.onChange = [this] {
+        presetManager.apply(presetBox.getSelectedId() - 1);
+        presetBox.setSelectedId(0, juce::dontSendNotification); // allow re-selection
+    };
     addAndMakeVisible(presetBox);
 
     bypassButton.setEnabled(false);
     addAndMakeVisible(bypassButton);
 
-    versionLabel.setText("v1.0.0  |  C++20 JUCE", juce::dontSendNotification);
+    versionLabel.setText("v2.0.0  |  C++20 JUCE", juce::dontSendNotification);
     versionLabel.setJustificationType(juce::Justification::centredRight);
     versionLabel.setFont(juce::Font(juce::FontOptions{12.0f}));
     versionLabel.setColour(juce::Label::textColourId, juce::Colours::lightgrey);

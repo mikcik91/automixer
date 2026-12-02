@@ -4,6 +4,7 @@
 #include "Components/ControlPanel.h"
 #include "Components/InputChannelStrip.h"
 #include "PluginProcessor.h"
+#include "PresetManager.h"
 #include <juce_audio_processors/juce_audio_processors.h>
 
 class AutomixerAudioProcessorEditor : public juce::AudioProcessorEditor {
@@ -24,6 +25,7 @@ class AutomixerAudioProcessorEditor : public juce::AudioProcessorEditor {
     juce::Label      titleLabel;
     juce::Label      dspLoadLabel;
     juce::Label      latencyLabel;
+    PresetManager    presetManager;
     juce::ComboBox   presetBox;
     juce::TextButton bypassButton{"BYPASS"};
     juce::Label      versionLabel;
